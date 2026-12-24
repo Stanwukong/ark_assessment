@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,11 @@ export type Role = "prudent" | "investor" | "investee";
 
 export const getProfile = cache(async () => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  // An outage is not a sign-out: show the retry page rather than the login page.
+  if (isAuthRetryableFetchError(authError)) {
+    throw new Error("Could not check your session", { cause: authError });
+  }
   if (!auth) return null;
   const { data, error } = await supabase
     .from("profiles")

@@ -2,7 +2,7 @@
 
 Independent transaction monitoring for investors and investees. See [CASESTUDY.md](CASESTUDY.md) for the design decisions.
 
-**Status:** database, access rules and sign-in are in place. The portal screens are not built yet.
+**Status:** the Prudent portal, database, access rules and sign-in are built. The investor and investee portals, market prices and deployment are not.
 
 ## Run locally
 

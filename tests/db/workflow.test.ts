@@ -116,3 +116,16 @@ test("a late report about an earlier date does not replace newer figures", async
   await t.publish(await t.draft("TXN-001", 10, "2026-11-15"));
   expect(await performance("staff", "TXN-001")).toEqual(before);
 });
+
+test("changing the plan re-checks the shortfall", async () => {
+  const id = await t.transactionId("TXN-002");
+  const plan = (volume: number, threshold: number) =>
+    t.as("staff", "update public.transactions set expected_volume = $2, shortfall_threshold_pct = $3 where id = $1", [id, volume, threshold]);
+  const { volume } = (await performance("staff", "TXN-002")) as { volume: number };
+  await plan(volume, 10);
+  expect(await liveAlerts("TXN-002")).toEqual([]);
+  await plan(volume * 2, 10);
+  expect(await liveAlerts("TXN-002")).toEqual([{ measured: 50, severity: "critical" }]);
+  await plan(volume * 2, 60);
+  expect(await liveAlerts("TXN-002")).toEqual([]);
+});

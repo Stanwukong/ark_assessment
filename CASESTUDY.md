@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, reporting workflow and sign-in code are written. The database rules pass 25 automated tests. The portal screens, market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
+**Status, 24 December 2026:** the database, access rules, sign-in and Prudent portal are written. The database rules pass 26 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. The investor and investee portals, market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
 
 ## The problem
 
@@ -68,6 +68,14 @@ The tests apply the actual migrations and demo data to PGlite, an in-memory Post
 
 **Trade-off:** Supabase's own login and storage services are replaced by small stand-ins, so those need checking on the hosted project.
 
+### 11. Evidence goes straight from the browser to storage
+Files can be up to 10 MB, more than a server action accepts by default, so they skip the web server. Access rules on the storage bucket check each upload, and files open through links that expire after 60 seconds.
+
+**Trade-off:** the browser calculates each file's fingerprint. It shows whether a file changed after upload, but the server does not check it independently.
+
+### 12. An outage is not treated as a sign-out
+Browser testing showed that a brief connection failure sent signed-in users to the login page. They now see a page that lets them try again.
+
 ## External data
 
 Sources were checked on 24 December 2026.
@@ -96,6 +104,8 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 - Futures prices are international benchmarks, not Nigerian local prices.
 - Sesame has no automated live price.
 - Alerts appear in the application only, not by email.
+- Staff cannot create logins in the portal yet, so a newly added investor or investee has no account.
+- Funding cannot be edited once recorded, and the portal cannot add an investor to an existing transaction.
 - Shortfall compares verified volume with the full expected volume, as in the brief. A report published early in a transaction can therefore raise an alert even if procurement is on schedule.
 - After an agreement ends, later reports, alerts and milestones are hidden from the investor. Changes to the transaction's own details, such as its status, remain visible.
 
@@ -107,7 +117,7 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 
 ## Use of AI
 
-- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, wrote the migrations, tests and sign-in code, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
+- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, wrote the migrations, tests, sign-in code and Prudent portal, checked the workflow in a browser, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
 
 ## Working hours
 

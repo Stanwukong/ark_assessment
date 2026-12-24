@@ -20,9 +20,14 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 
 ## Layout
 
-- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage. Once applied to the hosted project, add new migrations instead of editing these.
+- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage, 6 re-check of alerts when the plan changes. Once applied to the hosted project, add new migrations instead of editing these.
 - `src/lib/auth.ts`: `requireRole(role)`. Call it in every portal page and server action.
-- `src/lib/supabase/server.ts`: client that acts as the signed-in user
+- `src/lib/supabase/server.ts`: client that acts as the signed-in user. `client.ts` is only for evidence uploads.
+- `src/lib/action.ts`: `staffAction(schema, form, run)` wraps every Prudent write with the role check, validation, error text and refresh
+- `src/lib/query.ts`: `read(query)` for every load, so a failed query never looks like an empty list
+- `src/components/`: shared UI. Use `ActionForm` for forms, because it keeps typed values when the server rejects them.
+- `src/app/prudent/`: Prudent portal, with its writes in `actions.ts` and shared loads in `data.ts`
+- `src/app/evidence/[id]`: opens evidence for any role through a 60-second signed link
 - `tests/db/harness.ts`: seeded database, with `as(user, sql)` to query as a demo user
 
 A new table needs RLS enabled, a read policy, explicit grants, an audit trigger, and an entry in the access test.

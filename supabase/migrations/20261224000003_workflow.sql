@@ -17,6 +17,10 @@ begin
   end if;
 end $$;
 
+create function private.naira(amount numeric) returns text
+language sql immutable set search_path = '' as
+$$ select 'NGN ' || to_char(amount, 'FM999,999,999,999,999,990.00') $$;
+
 -- Guards (apply to every role, including the service role) ------------------
 
 create function private.block_change() returns trigger
@@ -186,7 +190,7 @@ begin
   select coalesce(sum(outstanding_principal), 0) into outstanding
   from public.funding_positions where agreement_id = p_agreement_id;
   if outstanding > 0 then
-    raise exception 'The agreement still has % in principal outstanding', outstanding;
+    raise exception 'The agreement still has % in principal outstanding', private.naira(outstanding);
   end if;
   update public.investment_agreements
   set status = 'ended', ended_at = now(), ended_by = auth.uid(), end_reason = trim(p_reason)
@@ -275,7 +279,7 @@ begin
   select case p_kind when 'principal' then outstanding_principal else outstanding_return end
   into remaining from public.funding_positions where funding_id = p_funding_id;
   if p_kind is null or p_amount > remaining then
-    raise exception 'The payment is more than the outstanding % of %', p_kind, remaining;
+    raise exception 'The payment is more than the outstanding % of %', p_kind, private.naira(remaining);
   end if;
 
   insert into public.repayments (funding_id, kind, amount, paid_on, reference, note)
