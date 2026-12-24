@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
+import { FundingTable, MilestoneTable, PlanSummary, TransactionStats } from "@/components/transaction-parts";
 import {
-  Badge, Card, Disclosure, Field, FormGrid, linkClass, Num, options, PageTitle, Select, Stats, Table, TextArea,
+  Badge, Card, Disclosure, Field, FormGrid, linkClass, Num, options, PageTitle, Select, Table, TextArea,
 } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { day, label, moment, naira, number, percent, today } from "@/lib/format";
+import { day, label, moment, naira, number, today } from "@/lib/format";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -18,7 +19,7 @@ import {
   addMilestone, addRecommendation, createReport, raiseAlert, recordRepayment, reverseRepayment,
   setAlertStatus, setRecommendationStatus, updateTransaction,
 } from "../../actions";
-import { organisationNames } from "../../data";
+import { organisationNames } from "@/lib/records";
 import { PlanFields } from "../plan-fields";
 
 export default async function TransactionPage({ params }: PageProps<"/prudent/transactions/[id]">) {
@@ -59,20 +60,7 @@ export default async function TransactionPage({ params }: PageProps<"/prudent/tr
         detail={<>{transaction.reference} · {transaction.commodity.name} · Owned by {names.get(transaction.investee_id)} · {day(transaction.starts_on)} to {day(transaction.ends_on)}</>}
         action={<Badge value={transaction.status} />}
       />
-      <Stats items={[
-        { label: "Outstanding principal", value: naira(performance.outstanding_principal), detail: `${naira(performance.principal_repaid)} of ${naira(performance.capital_deployed)} repaid` },
-        { label: "Total owed", value: naira(performance.outstanding_obligation), detail: "Principal and agreed return" },
-        {
-          label: "Verified volume",
-          value: performance.actual_volume === null ? "Not reported" : `${number(performance.actual_volume)} of ${number(transaction.expected_volume)} ${unit}s`,
-          detail: performance.observed_on ? `Observed ${day(performance.observed_on)}` : "Publish a report to set this",
-        },
-        {
-          label: "Shortfall",
-          value: performance.shortfall_pct === null ? "—" : percent(performance.shortfall_pct),
-          detail: `Alert threshold ${percent(transaction.shortfall_threshold_pct)}`,
-        },
-      ]} />
+      <TransactionStats transaction={transaction} performance={performance} />
 
       <Card title="Risk alerts">
         {live.length === 0 && <p className="text-sm text-slate-600">No live alerts.</p>}
@@ -189,20 +177,7 @@ export default async function TransactionPage({ params }: PageProps<"/prudent/tr
       </Card>
 
       <Card title="Investors and repayments">
-        <Table columns={["Investor", "#Principal", "#Repaid", "#Outstanding", "#Return owed", "Due"]} empty="No investors assigned.">
-          {funding.map((row) => (
-            <tr key={row.funding_id}>
-              <td>{names.get(row.investor_id)}</td>
-              <Num>{naira(row.principal)}</Num>
-              <Num>{naira(row.principal_repaid)}</Num>
-              <Num>{naira(row.outstanding_principal)}</Num>
-              <Num>{naira(row.outstanding_return)}</Num>
-              <td className="whitespace-nowrap">
-                {day(row.due_on)} {row.outstanding_obligation > 0 && row.due_on < today() && <Badge value="overdue" />}
-              </td>
-            </tr>
-          ))}
-        </Table>
+        <FundingTable funding={funding} names={names} />
         {funding.some((row) => row.outstanding_obligation > 0) && (
           <Disclosure summary="Record a repayment">
             <ActionForm action={recordRepayment} submit="Record repayment">
@@ -245,16 +220,7 @@ export default async function TransactionPage({ params }: PageProps<"/prudent/tr
       </Card>
 
       <Card title="Milestones">
-        <Table columns={["Milestone", "Due", "#Target", "Status"]} empty="No milestones yet.">
-          {milestones.map((m) => (
-            <tr key={m.milestone_id}>
-              <td>{m.title}{m.note && <div className="text-slate-600">{m.note}</div>}</td>
-              <td className="whitespace-nowrap">{day(m.due_on)}</td>
-              <Num>{m.target_volume === null ? "—" : `${number(m.target_volume)} ${unit}s`}</Num>
-              <td className="space-x-1"><Badge value={m.status} />{m.is_overdue && <Badge value="overdue" />}</td>
-            </tr>
-          ))}
-        </Table>
+        <MilestoneTable milestones={milestones} unit={unit} />
         <p className="mt-3 text-xs text-slate-600">Status comes from published reports.</p>
         <Disclosure summary="Add a milestone">
           <ActionForm action={addMilestone} submit="Add milestone">
@@ -269,11 +235,7 @@ export default async function TransactionPage({ params }: PageProps<"/prudent/tr
       </Card>
 
       <Card title="Transaction details">
-        <dl className="grid gap-3 text-sm sm:grid-cols-3">
-          <div className="sm:col-span-3"><dt className="text-slate-600">Commercial activity</dt><dd>{transaction.activity}</dd></div>
-          <div><dt className="text-slate-600">Procurement price</dt><dd>{transaction.procurement_price === null ? "—" : `${naira(transaction.procurement_price)} per ${unit}`}</dd></div>
-          <div><dt className="text-slate-600">Projected selling price</dt><dd>{transaction.projected_selling_price === null ? "—" : `${naira(transaction.projected_selling_price)} per ${unit}`}</dd></div>
-        </dl>
+        <PlanSummary transaction={transaction} />
         <Disclosure summary="Edit details">
           <ActionForm action={updateTransaction} submit="Save details" keepValues>
             <input type="hidden" name="id" value={id} />

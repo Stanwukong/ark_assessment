@@ -5,8 +5,8 @@ import { day, naira } from "@/lib/format";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
 import type { VersionState } from "@/lib/types";
-import { listAlerts, listTransactions } from "./data";
-import { TransactionTable } from "./transaction-table";
+import { listAlerts, listTransactions } from "@/lib/records";
+import { TransactionTable } from "@/components/transaction-table";
 
 export default async function OverviewPage() {
   await requireRole("prudent");
@@ -60,7 +60,7 @@ export default async function OverviewPage() {
           </ul>
         </Card>
       </div>
-      <Card title="Transactions"><TransactionTable rows={transactions} /></Card>
+      <Card title="Transactions"><TransactionTable base="/prudent" rows={transactions} /></Card>
     </>
   );
 }

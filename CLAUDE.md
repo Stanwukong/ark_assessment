@@ -26,11 +26,17 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 - `src/lib/action.ts`: `staffAction(schema, form, run)` wraps every Prudent write with the role check, validation, error text and refresh
 - `src/lib/query.ts`: `read(query)` for every load, so a failed query never looks like an empty list
 - `src/components/`: shared UI. Use `ActionForm` for forms, because it keeps typed values when the server rejects them.
-- `src/app/prudent/`: Prudent portal, with its writes in `actions.ts` and shared loads in `data.ts`
+- `src/lib/records.ts`: loaders shared by every portal. They take no role, because RLS decides what comes back.
+- `src/app/prudent/`: Prudent portal, with its writes in `actions.ts`
+- `src/app/investor/`, `src/app/investee/`: thin routes over the read-only views in `src/components/client/`. Neither has any server action except sign-out.
 - `src/app/evidence/[id]`: opens evidence for any role through a 60-second signed link
 - `tests/db/harness.ts`: seeded database, with `as(user, sql)` to query as a demo user
 
 A new table needs RLS enabled, a read policy, explicit grants, an audit trigger, and an entry in the access test.
+
+## Stay on the plan
+
+`PLAN.md` sets the order of work. Start from its first unfinished step, tick items only once their check passes, and do not build anything it does not list without asking.
 
 ## Keep the docs current
 

@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { label, moment, naira } from "@/lib/format";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
-import { staffNames } from "../data";
+import { staffNames } from "@/lib/records";
 
 type Values = Record<string, unknown>;
 type Entry = {

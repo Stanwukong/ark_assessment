@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/action-form";
 import { Card, Disclosure, FormGrid, linkClass, options, PageTitle, Select, Table } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { saveOrganisation } from "../actions";
-import { listOrganisations } from "../data";
+import { listOrganisations } from "@/lib/records";
 import { OrganisationFields } from "./fields";
 
 export default async function OrganisationsPage() {

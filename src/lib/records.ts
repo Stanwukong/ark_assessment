@@ -1,6 +1,8 @@
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
-import type { Agreement, Alert, Organisation, Performance, Transaction } from "@/lib/types";
+import type { Agreement, Alert, Organisation, Performance, Recommendation, Transaction } from "@/lib/types";
+
+// Loaders for every portal. They take no user or role: RLS returns only what the reader may see.
 
 export async function listOrganisations() {
   const db = await createClient();
@@ -34,6 +36,15 @@ export async function listAlerts(status: "live" | "resolved") {
     (status === "live" ? query.neq("status", "resolved") : query.eq("status", "resolved"))
       .order("created_at", { ascending: false }).limit(100),
   );
+}
+
+export type RecommendationWithTransaction = Recommendation & { transaction: { reference: string; title: string } };
+
+export async function listRecommendations() {
+  const db = await createClient();
+  return read<RecommendationWithTransaction[]>(
+    db.from("recommendations").select("*, transaction:transactions(reference, title)")
+      .order("created_at", { ascending: false }).limit(100));
 }
 
 export async function staffNames() {

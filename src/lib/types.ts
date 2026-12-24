@@ -53,7 +53,7 @@ export type Alert = {
   created_at: string; resolved_at: string | null; resolution_note: string | null;
 };
 export type Recommendation = {
-  id: string; alert_id: string | null; title: string; action: string;
+  id: string; transaction_id: string; alert_id: string | null; title: string; action: string;
   responsible_party: (typeof parties)[number]; due_on: string | null;
   status: (typeof recommendationStatuses)[number];
 };

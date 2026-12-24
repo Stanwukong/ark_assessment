@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge, Card, linkClass, PageTitle, Table } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { moment } from "@/lib/format";
-import { listAlerts } from "../data";
+import { listAlerts } from "@/lib/records";
 
 export default async function AlertsPage() {
   await requireRole("prudent");

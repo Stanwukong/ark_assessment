@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { Badge, linkClass, Num, Table } from "@/components/ui";
 import { naira, number, percent } from "@/lib/format";
-import type { listTransactions } from "./data";
+import type { listTransactions } from "@/lib/records";
 
-export function TransactionTable({ rows }: { rows: Awaited<ReturnType<typeof listTransactions>> }) {
+export type TransactionRow = Awaited<ReturnType<typeof listTransactions>>[number];
+
+/** `base` is the portal the links stay inside, for example "/investor". */
+export function TransactionTable({ base, rows }: { base: string; rows: TransactionRow[] }) {
   return (
     <Table
       columns={["Transaction", "Investee", "#Deployed", "#Outstanding", "#Verified volume", "#Shortfall", "#Milestones", "Status"]}
@@ -15,7 +18,7 @@ export function TransactionTable({ rows }: { rows: Awaited<ReturnType<typeof lis
         return (
           <tr key={t.id}>
             <td>
-              <Link href={`/prudent/transactions/${t.id}`} className={linkClass}>{t.title}</Link>
+              <Link href={`${base}/transactions/${t.id}`} className={linkClass}>{t.title}</Link>
               <div className="text-slate-600">{t.reference} · {t.commodity.name}</div>
             </td>
             <td>{t.investee}</td>

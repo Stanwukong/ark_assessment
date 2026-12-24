@@ -2,7 +2,7 @@ import { PageTitle } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
-import { listAgreements, listOrganisations } from "../../data";
+import { listAgreements, listOrganisations } from "@/lib/records";
 import { NewTransactionForm } from "./form";
 
 export default async function NewTransactionPage() {

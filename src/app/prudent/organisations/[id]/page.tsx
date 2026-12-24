@@ -4,8 +4,8 @@ import { Badge, Card, FormGrid, PageTitle, Table } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { day, label } from "@/lib/format";
 import { saveOrganisation } from "../../actions";
-import { listAgreements, listOrganisations, listTransactions } from "../../data";
-import { TransactionTable } from "../../transaction-table";
+import { listAgreements, listOrganisations, listTransactions } from "@/lib/records";
+import { TransactionTable } from "@/components/transaction-table";
 import { OrganisationFields } from "../fields";
 
 export default async function OrganisationPage({ params }: PageProps<"/prudent/organisations/[id]">) {
@@ -37,7 +37,7 @@ export default async function OrganisationPage({ params }: PageProps<"/prudent/o
           ))}
         </Table>
       </Card>
-      {isInvestee && <Card title="Transactions"><TransactionTable rows={transactions.filter((t) => t.investee_id === id)} /></Card>}
+      {isInvestee && <Card title="Transactions"><TransactionTable base="/prudent" rows={transactions.filter((t) => t.investee_id === id)} /></Card>}
     </>
   );
 }

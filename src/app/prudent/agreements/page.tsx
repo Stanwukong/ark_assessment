@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { day, moment } from "@/lib/format";
 import type { OrgKind } from "@/lib/types";
 import { activateAgreement, createAgreement, endAgreement } from "../actions";
-import { listAgreements, listOrganisations } from "../data";
+import { listAgreements, listOrganisations } from "@/lib/records";
 
 export default async function AgreementsPage() {
   await requireRole("prudent");

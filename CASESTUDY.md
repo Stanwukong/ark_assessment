@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, sign-in and Prudent portal are written. The database rules pass 26 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. The investor and investee portals, market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
+**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 26 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. Market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
 
 ## The problem
 
@@ -76,6 +76,11 @@ Files can be up to 10 MB, more than a server action accepts by default, so they 
 ### 12. An outage is not treated as a sign-out
 Browser testing showed that a brief connection failure sent signed-in users to the login page. They now see a page that lets them try again.
 
+### 13. Investor and investee portals share one set of screens
+Both read the same records, and the database decides which ones each user gets. The screens contain no filtering by company, so there is no filter to forget.
+
+**Trade-off:** a mistake in the database rules would affect both portals, which is why those rules carry most of the tests.
+
 ## External data
 
 Sources were checked on 24 December 2026.
@@ -117,7 +122,7 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 
 ## Use of AI
 
-- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, wrote the migrations, tests, sign-in code and Prudent portal, checked the workflow in a browser, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
+- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, wrote the migrations, tests, sign-in code and portals, checked the workflow in a browser, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
 
 ## Working hours
 

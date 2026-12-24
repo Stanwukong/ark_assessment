@@ -2,16 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
+import { EvidenceTable, Findings, type MilestoneResult } from "@/components/report-parts";
 import {
-  Badge, Card, Disclosure, Field, FormGrid, inputClass, linkClass, options, PageTitle, Table, TextArea,
+  Badge, Card, Disclosure, Field, FormGrid, inputClass, linkClass, options, PageTitle, TextArea,
 } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { day, label, moment, number, today } from "@/lib/format";
+import { day, moment, number, today } from "@/lib/format";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
 import { milestoneStatuses, type Evidence, type ReportVersion } from "@/lib/types";
 import { amendReport, publishReport, removeEvidence, returnToDraft, saveDraft } from "../../actions";
-import { staffNames } from "../../data";
+import { staffNames } from "@/lib/records";
 import { EvidenceUpload } from "./evidence-upload";
 
 type Version = ReportVersion & {
@@ -31,7 +32,7 @@ export default async function ReportPage({ params }: PageProps<"/prudent/reports
   const [transaction, milestones, results, evidence, history, names] = await Promise.all([
     read<TransactionInfo>(db.from("transactions").select("title, expected_volume, commodity:commodities(unit)").eq("id", version.transaction_id).single()),
     read<{ id: string; title: string; due_on: string }[]>(db.from("milestones").select("id, title, due_on").eq("transaction_id", version.transaction_id).order("due_on")),
-    read<{ milestone_id: string; status: string; note: string | null }[]>(db.from("report_milestone_results").select("milestone_id, status, note").eq("version_id", id)),
+    read<MilestoneResult[]>(db.from("report_milestone_results").select("milestone_id, status, note").eq("version_id", id)),
     read<Evidence[]>(db.from("evidence").select("*").eq("version_id", id).order("uploaded_at")),
     read<ReportVersion[]>(db.from("report_versions").select("*").eq("report_id", version.report_id).order("version_no", { ascending: false })),
     staffNames(),
@@ -98,32 +99,17 @@ export default async function ReportPage({ params }: PageProps<"/prudent/reports
 
       {!isDraft && (
         <Card title="Findings">
-          <dl className="grid gap-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-slate-600">Observed on</dt><dd>{day(version.observed_on)}</dd></div>
-            <div><dt className="text-slate-600">Total verified volume to date</dt><dd>{version.actual_volume === null ? "Not measured" : `${number(version.actual_volume)} of ${number(transaction.expected_volume)} ${unit}s`}</dd></div>
-            <div className="sm:col-span-2"><dt className="text-slate-600">Observations</dt><dd className="whitespace-pre-line">{version.findings}</dd></div>
-          </dl>
-          <h3 className="mb-2 mt-5 text-sm font-semibold">Milestones</h3>
-          <Table columns={["Milestone", "Status", "Note"]} empty="No milestones were assessed.">
-            {milestones.filter((m) => result.has(m.id)).map((m) => (
-              <tr key={m.id}><td>{m.title}</td><td><Badge value={result.get(m.id)!.status} /></td><td>{result.get(m.id)!.note ?? "—"}</td></tr>
-            ))}
-          </Table>
+          <Findings version={version} expected={transaction.expected_volume} unit={unit} milestones={milestones} results={results} />
         </Card>
       )}
 
       <Card title="Evidence">
-        <Table columns={["File", "Type", "Added", "Fingerprint", ...(isDraft ? [""] : [])]} empty="No evidence attached.">
-          {evidence.map((file) => (
-            <tr key={file.id}>
-              <td><a href={`/evidence/${file.id}`} target="_blank" rel="noreferrer" className={linkClass}>{file.file_name}</a> <span className="text-slate-600">({number(Math.ceil(file.size_bytes / 1024))} KB)</span></td>
-              <td>{label(file.kind)}</td>
-              <td className="whitespace-nowrap">{moment(file.uploaded_at)}</td>
-              <td className="font-mono text-xs" title={file.sha256}>{file.sha256.slice(0, 12)}</td>
-              {isDraft && <td><ActionForm action={removeEvidence} submit="Remove" compact><input type="hidden" name="id" value={file.id} /></ActionForm></td>}
-            </tr>
-          ))}
-        </Table>
+        <EvidenceTable
+          files={evidence}
+          action={isDraft ? (file) => (
+            <ActionForm action={removeEvidence} submit="Remove" compact><input type="hidden" name="id" value={file.id} /></ActionForm>
+          ) : undefined}
+        />
         {isDraft && <Disclosure summary="Upload evidence"><EvidenceUpload versionId={id} /></Disclosure>}
       </Card>
 
