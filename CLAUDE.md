@@ -20,7 +20,7 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 
 ## Layout
 
-- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage, 6 re-check of alerts when the plan changes. Once applied to the hosted project, add new migrations instead of editing these.
+- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage, 6 re-check of alerts when the plan changes, 7 two-person verification. Once applied to the hosted project, add new migrations instead of editing these.
 - `src/lib/auth.ts`: `requireRole(role)`. Call it in every portal page and server action.
 - `src/lib/supabase/server.ts`: client that acts as the signed-in user. `client.ts` is only for evidence uploads.
 - `src/lib/action.ts`: `staffAction(schema, form, run)` wraps every Prudent write with the role check, validation, error text and refresh
@@ -32,7 +32,7 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 - `src/app/evidence/[id]`: opens evidence for any role through a 60-second signed link
 - `tests/db/harness.ts`: seeded database, with `as(user, sql)` to query as a demo user
 
-A new table needs RLS enabled, a read policy, explicit grants, an audit trigger, and an entry in the access test.
+A new table needs RLS enabled, a read policy, explicit grants, an audit trigger, and an entry in the access test. A new function needs `revoke all ... from public, anon, authenticated` before any grant.
 
 ## Stay on the plan
 
@@ -62,7 +62,7 @@ Never invent working hours, test results or AI contributions in `CASESTUDY.md`. 
 
 ## Roles
 
-`prudent`, `investor`, `investee`. Each client user belongs to one organisation. Prudent has a single staff role: one person may draft, verify and publish, but these remain separate, logged steps.
+`prudent`, `investor`, `investee`. Each client user belongs to one organisation. Prudent has a single staff role, but whoever created or changed a report version cannot verify it (`private.worked_on_version`). Anyone on staff may publish a verified report.
 
 ## Data model
 

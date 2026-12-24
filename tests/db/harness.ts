@@ -7,7 +7,7 @@ const read = (...path: string[]) => readFileSync(join(root, ...path), "utf8");
 
 export type Row = Record<string, unknown>;
 
-const users = ["staff", "investor.a", "investor.b", "alpha", "horizon", "meridian"] as const;
+const users = ["staff", "reviewer", "investor.a", "investor.b", "alpha", "horizon", "meridian"] as const;
 export type User = (typeof users)[number];
 
 /** A seeded Postgres with the real migrations applied. */
@@ -59,7 +59,7 @@ export async function createTestDb() {
     return row.id as string;
   };
   const publish = async (versionId: string) => {
-    await as("staff", "select public.verify_report($1)", [versionId]);
+    await as("reviewer", "select public.verify_report($1)", [versionId]);
     await as("staff", "select public.publish_report($1)", [versionId]);
   };
 

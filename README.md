@@ -15,7 +15,7 @@ Requires Node 24 and a Supabase project. Docker is not needed.
 5. Add the demo data: run `supabase/seed.sql` once in the Supabase SQL editor.
 6. `npm run dev`
 
-Demo accounts, all using your `SEED_PASSWORD`: `staff`, `investor.a`, `investor.b`, `alpha`, `horizon` and `meridian`, each `@prudent.example`.
+Demo accounts, all using your `SEED_PASSWORD`: `staff`, `reviewer`, `investor.a`, `investor.b`, `alpha`, `horizon` and `meridian`, each `@prudent.example`. A report must be verified by someone who did not work on it, so use `staff` to prepare one and `reviewer` to verify it.
 
 ## Checks
 

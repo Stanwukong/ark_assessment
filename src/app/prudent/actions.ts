@@ -205,7 +205,6 @@ export async function saveDraft(form: FormData): Promise<ActionState> {
   const schema = z.object({
     id: id("a report"), transaction_id: id("a transaction"), observed_on: date("the observation date"),
     actual_volume: optionalNumber("The verified volume"), findings: z.string().trim(),
-    intent: z.enum(["save", "verify"]),
   });
   const resultSchema = z.array(z.object({
     milestone_id: z.uuid(), status: z.enum(milestoneStatuses).nullable(), note: z.string().nullable(),
@@ -236,11 +235,14 @@ export async function saveDraft(form: FormData): Promise<ActionState> {
     if (cleared.length) {
       await write(db.from("report_milestone_results").delete().eq("version_id", input.id).in("milestone_id", cleared));
     }
-    if (input.intent === "verify") {
-      await write(db.rpc("verify_report", { p_version_id: input.id }));
-      return "Verified.";
-    }
     return "Draft saved.";
+  });
+}
+
+export async function verifyReport(form: FormData): Promise<ActionState> {
+  return staffAction(z.object({ id: id("a report") }), form, async (input, db) => {
+    await write(db.rpc("verify_report", { p_version_id: input.id }));
+    return "Verified.";
   });
 }
 

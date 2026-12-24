@@ -49,11 +49,57 @@ test("draft and verified reports are hidden and change nothing until published",
   };
   await check(0, 72);
   await expect(t.as("staff", "select public.publish_report($1)", [version])).rejects.toThrow(/Verify/);
-  await t.as("staff", "select public.verify_report($1)", [version]);
+  await t.as("reviewer", "select public.verify_report($1)", [version]);
   await check(0, 72);
   await t.as("staff", "select public.publish_report($1)", [version]);
   await check(1, 60);
   expect(await liveAlerts("TXN-002")).toEqual([{ measured: 20, severity: "high" }]);
+});
+
+test("whoever worked on a report cannot verify it", async () => {
+  const canVerify = async (user: "staff" | "reviewer" | "alpha", version: string) =>
+    (await t.as(user, "select public.can_verify_report($1) as ok", [version]))[0].ok;
+  const verify = (user: "staff" | "reviewer", version: string) =>
+    t.as(user, "select public.verify_report($1)", [version]);
+
+  const created = await t.draft("TXN-003", 38);
+  expect(await canVerify("staff", created)).toBe(false);
+  expect(await canVerify("alpha", created)).toBe(false);
+  await expect(verify("staff", created)).rejects.toThrow(/colleague must verify/);
+  // Verifying and sending back is not editing, so the reviewer can verify again.
+  await verify("reviewer", created);
+  await t.as("reviewer", "select public.return_report_to_draft($1)", [created]);
+  expect(await canVerify("reviewer", created)).toBe(true);
+  // Even the table owner cannot record the author as the verifier.
+  await expect(
+    t.admin("update public.report_versions set state = 'verified', verified_at = now(), verified_by = created_by where id = $1", [created]),
+  ).rejects.toThrow(/verifier_is_not_author/);
+
+  const edits = [
+    "update public.report_versions set findings = 'Changed' where id = $1",
+    `insert into public.report_milestone_results (version_id, milestone_id, transaction_id, status)
+     select v.id, m.id, m.transaction_id, 'achieved' from public.report_versions v
+     join public.milestones m using (transaction_id) where v.id = $1 limit 1`,
+    `insert into public.evidence (version_id, kind, file_name, storage_path, mime_type, size_bytes, sha256)
+     values ($1, 'document', 'x.pdf', 'x.pdf', 'application/pdf', 1, repeat('a', 64))`,
+  ];
+  for (const sql of edits) {
+    const version = await t.draft("TXN-003", 38);
+    expect(await canVerify("reviewer", version)).toBe(true);
+    await t.as("reviewer", sql, [version]);
+    expect(await canVerify("reviewer", version), sql).toBe(false);
+    await expect(verify("reviewer", version)).rejects.toThrow(/colleague must verify/);
+  }
+});
+
+test("the seeded Horizon report raises its alert only when published", async () => {
+  const id = await t.id("select v.id from public.report_versions v join public.monitoring_reports r on r.id = v.report_id where r.title = 'Warehouse quality recheck'");
+  const mine = () => t.as("horizon", "select id from public.report_versions where id = $1", [id]);
+  expect(await mine()).toHaveLength(0);
+  await t.as("staff", "select public.publish_report($1)", [id]);
+  expect(await mine()).toHaveLength(1);
+  expect(await performance("investor.a", "TXN-002")).toEqual({ volume: 63, shortfall: 16 });
+  expect(await liveAlerts("TXN-002")).toEqual([{ measured: 16, severity: "medium" }]);
 });
 
 test("the alert threshold is inclusive, and recovery resolves the alert", async () => {

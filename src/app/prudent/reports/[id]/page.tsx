@@ -11,7 +11,7 @@ import { day, moment, number, today } from "@/lib/format";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
 import { milestoneStatuses, type Evidence, type ReportVersion } from "@/lib/types";
-import { amendReport, publishReport, removeEvidence, returnToDraft, saveDraft } from "../../actions";
+import { amendReport, publishReport, removeEvidence, returnToDraft, saveDraft, verifyReport } from "../../actions";
 import { staffNames } from "@/lib/records";
 import { EvidenceUpload } from "./evidence-upload";
 
@@ -29,13 +29,14 @@ export default async function ReportPage({ params }: PageProps<"/prudent/reports
     db.from("report_versions").select("*, report:monitoring_reports(title, period_start, period_end)").eq("id", id).maybeSingle());
   if (!version) notFound();
 
-  const [transaction, milestones, results, evidence, history, names] = await Promise.all([
+  const [transaction, milestones, results, evidence, history, names, canVerify] = await Promise.all([
     read<TransactionInfo>(db.from("transactions").select("title, expected_volume, commodity:commodities(unit)").eq("id", version.transaction_id).single()),
     read<{ id: string; title: string; due_on: string }[]>(db.from("milestones").select("id, title, due_on").eq("transaction_id", version.transaction_id).order("due_on")),
     read<MilestoneResult[]>(db.from("report_milestone_results").select("milestone_id, status, note").eq("version_id", id)),
     read<Evidence[]>(db.from("evidence").select("*").eq("version_id", id).order("uploaded_at")),
     read<ReportVersion[]>(db.from("report_versions").select("*").eq("report_id", version.report_id).order("version_no", { ascending: false })),
     staffNames(),
+    read<boolean>(db.rpc("can_verify_report", { p_version_id: id })),
   ]);
   const result = new Map(results.map((row) => [row.milestone_id, row]));
   const isDraft = version.state === "draft";
@@ -56,9 +57,24 @@ export default async function ReportPage({ params }: PageProps<"/prudent/reports
       {version.amendment_reason && <p className="mb-4 text-sm"><span className="font-medium">Reason for amendment:</span> {version.amendment_reason}</p>}
 
       {isDraft && (
+        <Card title="Verification">
+          {canVerify ? (
+            <>
+              <p className="mb-4 text-sm text-slate-600">
+                Check the saved findings and evidence below. If you change anything, a colleague will have to verify instead.
+              </p>
+              <ActionForm action={verifyReport} submit="Verify report"><input type="hidden" name="id" value={id} /></ActionForm>
+            </>
+          ) : (
+            <p className="text-sm">You worked on this report, so a colleague must verify it. Save your draft and let them know it is ready.</p>
+          )}
+        </Card>
+      )}
+
+      {isDraft && (
         <Card title="Findings">
           <p className="mb-4 text-sm text-slate-600">Only Prudent can see this draft. It does not affect any figures.</p>
-          <ActionForm action={saveDraft} keepValues submit={[{ label: "Save draft" }, { label: "Save and verify", intent: "verify" }]}>
+          <ActionForm action={saveDraft} keepValues submit="Save draft">
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="transaction_id" value={version.transaction_id} />
             <FormGrid>

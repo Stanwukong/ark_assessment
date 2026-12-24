@@ -1,19 +1,27 @@
 -- Fictional demonstration data. Run once on an empty database, after `npm run seed:users`.
 -- It uses the same functions as the app, so the 20% alert is generated, not inserted.
 
+-- Acts as one of the demo staff, so that two different people prepare and verify.
+create function pg_temp.act_as(p_email text) returns void language sql as $$
+  select set_config('request.jwt.claims',
+    json_build_object('sub', (select id from auth.users where email = p_email), 'role', 'authenticated')::text, true)
+$$;
+
 do $$
 declare
   staff uuid := (select id from auth.users where email = 'staff@prudent.example');
+  reviewer uuid := (select id from auth.users where email = 'reviewer@prudent.example');
   investor_a uuid; investor_b uuid; alpha uuid; horizon uuid; meridian uuid;
   sesame uuid; soybeans uuid; lithium uuid;
   agr_a_alpha uuid; agr_a_horizon uuid; agr_b_meridian uuid;
   tx uuid; ver uuid;
 begin
-  if staff is null then
+  if staff is null or reviewer is null then
     raise exception 'Create the demo users first (npm run seed:users)';
   end if;
-  insert into public.profiles (id, role, full_name) values (staff, 'prudent', 'Prudent Analyst');
-  perform set_config('request.jwt.claims', json_build_object('sub', staff, 'role', 'authenticated')::text, true);
+  insert into public.profiles (id, role, full_name) values
+    (staff, 'prudent', 'Prudent Analyst'), (reviewer, 'prudent', 'Prudent Reviewer');
+  perform pg_temp.act_as('staff@prudent.example');
 
   insert into public.organisations (kind, name, sector) values ('investor', 'Investor A', 'Asset management') returning id into investor_a;
   insert into public.organisations (kind, name, sector) values ('investor', 'Investor B', 'Private credit') returning id into investor_b;
@@ -65,8 +73,10 @@ begin
   insert into public.report_milestone_results (version_id, milestone_id, transaction_id, status)
   select ver, id, tx, (case title when 'Suppliers contracted' then 'achieved' else 'in_progress' end)::public.milestone_status
   from public.milestones where transaction_id = tx and title in ('Suppliers contracted', 'Procurement complete');
+  perform pg_temp.act_as('reviewer@prudent.example');
   perform public.verify_report(ver);
   perform public.publish_report(ver);
+  perform pg_temp.act_as('staff@prudent.example');
   insert into public.recommendations (transaction_id, alert_id, title, action, responsible_party, due_on)
   select tx, id, 'Secure the remaining 20 tonnes',
     'Agree delivery dates with the two outstanding suppliers, or contract replacements.', 'investee', '2027-01-15'
@@ -87,8 +97,20 @@ begin
     'Stock count confirms 72 tonnes in two warehouses. Quality is within specification.');
   insert into public.report_milestone_results (version_id, milestone_id, transaction_id, status)
   select ver, id, tx, 'achieved' from public.milestones where transaction_id = tx and title = 'Growers contracted';
+  perform pg_temp.act_as('reviewer@prudent.example');
   perform public.verify_report(ver);
   perform public.publish_report(ver);
+  perform pg_temp.act_as('staff@prudent.example');
+
+  -- A second Horizon report, verified but not published. Publishing it live raises a 16% alert.
+  ver := public.create_report(tx, 'Warehouse quality recheck', '2026-12-16', '2026-12-22', '2026-12-22', 63,
+    'Moisture tests rejected 9 of the 72 tonnes counted on 16 December. 63 tonnes remain acceptable.');
+  insert into public.report_milestone_results (version_id, milestone_id, transaction_id, status, note)
+  select ver, id, tx, 'in_progress', 'Replacement stock needed' from public.milestones
+  where transaction_id = tx and title = 'Aggregation complete';
+  perform pg_temp.act_as('reviewer@prudent.example');
+  perform public.verify_report(ver);
+  perform pg_temp.act_as('staff@prudent.example');
 
   -- Meridian: within threshold, NGN 10m of 60m repaid
   tx := public.create_transaction(
@@ -107,6 +129,8 @@ begin
     'Weighbridge records support 38 tonnes extracted and sorted.');
   insert into public.report_milestone_results (version_id, milestone_id, transaction_id, status)
   select ver, id, tx, 'achieved' from public.milestones where transaction_id = tx and title = 'Site inspection passed';
+  perform pg_temp.act_as('reviewer@prudent.example');
   perform public.verify_report(ver);
   perform public.publish_report(ver);
+  perform pg_temp.act_as('staff@prudent.example');
 end $$;

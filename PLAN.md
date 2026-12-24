@@ -12,6 +12,7 @@
 - [x] Schema, workflow functions, access rules, audit log
 - [x] Demo data matching the brief: ₦130m, ₦50m and Alpha's 20% shortfall alert
 - [x] Database tests
+- [x] Reports verified by someone who did not work on them
 
 ### 2. Portals: done locally
 - [x] Prudent portal
@@ -43,7 +44,7 @@
 ### 5. Reviewer experience
 - [ ] One-click demo sign-in for each role
 - [ ] "Reset demo data" button, in the demo environment only
-- [ ] A verified report ready to publish, so an alert can be triggered live
+- [x] A verified Horizon report ready to publish, which raises a 16% alert live
 
 ### 6. Review
 - [ ] Check every requirement in the brief against the live site
@@ -65,9 +66,7 @@ Cut in this order: history chart, adverse price alert, reset button. Never cut d
 
 | Question | Current state | Recommendation |
 |---|---|---|
-| Must a second person verify a report? | One person can do both | Require a second person |
 | Who writes the case study? | Updated as we build | Candidate edits the final version |
-| How is the live alert shown? | Alpha's alert exists from the start | Keep it, and add a Horizon report ready to publish |
 
 ## Not doing
 

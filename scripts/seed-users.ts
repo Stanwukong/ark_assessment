@@ -8,7 +8,7 @@ if (!url || !key || !password) {
 
 const supabase = createClient(url, key, { auth: { persistSession: false } });
 
-for (const name of ["staff", "investor.a", "investor.b", "alpha", "horizon", "meridian"]) {
+for (const name of ["staff", "reviewer", "investor.a", "investor.b", "alpha", "horizon", "meridian"]) {
   const email = `${name}@prudent.example`;
   const { error } = await supabase.auth.admin.createUser({ email, password, email_confirm: true });
   if (error && error.code !== "email_exists") throw error;

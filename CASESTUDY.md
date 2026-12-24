@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 26 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. Market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
+**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 29 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. Market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
 
 ## The problem
 
@@ -47,10 +47,10 @@ Funding can carry a fixed agreed return and due date, and each repayment is mark
 
 **Trade-off:** there are no instalment schedules in the MVP.
 
-### 6. One person may draft, verify and publish
-The brief does not ask for two-person approval. The steps remain separate and each records who acted and when.
+### 6. Whoever works on a report cannot verify it
+The first version let one person draft, verify and publish, because the brief does not ask for two. We changed that on 24 December: Prudent's value rests on independent checking. The database refuses verification by anyone who created the version or changed its findings, milestones or evidence. It works this out from the audit log.
 
-**Trade-off:** this is a weaker control than independent review. Production should require a second person.
+**Trade-off:** testing the workflow takes two staff logins. Anyone on staff can still publish once a report is verified.
 
 ### 7. Published reports are never edited
 An amendment creates a new version with a reason. The earlier version stays readable and is marked as superseded. Drafts and verified but unpublished reports do not affect any client-facing figure.
@@ -102,7 +102,7 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 - Verified volume is cumulative, so the latest published report sets the current figure.
 - An alert is raised when a shortfall is at or above the threshold.
 - Investees, like investors, see only published reports.
-- Details missing from the sample data are fictional. This includes prices, dates, milestones, agreed returns, and volumes for Horizon (72 of 75 tonnes) and Meridian (38 of 40 tonnes).
+- Details missing from the sample data are fictional. This includes prices, dates, milestones, agreed returns, and volumes for Horizon (72 of 75 tonnes) and Meridian (38 of 40 tonnes). Horizon also has an unpublished recheck of 63 tonnes, so an alert can be triggered live.
 
 ## Known limitations
 
@@ -116,7 +116,6 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 
 ## Before production
 
-- Require a second person to verify reports
 - License a commercial price feed
 - Add email alerts and repayment schedules
 

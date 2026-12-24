@@ -69,6 +69,14 @@ describe("reading", () => {
     }
   });
 
+  test("anonymous users can call no function", async () => {
+    const open = await t.admin(`
+      select p.oid::regprocedure::text as name from pg_proc p
+      where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
+        and has_function_privilege('anon', p.oid, 'execute')`);
+    expect(open).toEqual([]);
+  });
+
   test("RLS is on for every table, and every view respects it", async () => {
     const unsafe = await t.admin(`
       select relname from pg_class
