@@ -1,0 +1,102 @@
+# Prudent Monitoring: case study
+
+**Status, 24 December 2026:** requirements and data model agreed. No application code written yet. The sections below describe the design and will be updated as it is built.
+
+## The problem
+
+Investors who finance commodity trades need to know whether the trade is going to plan. Prudent provides that view independently. Three parties have different rights over the same records:
+
+- **Investees** own the records but cannot verify them or withdraw an investor's access.
+- **Prudent** collects, verifies and publishes them.
+- **Investors** can read them because an investment agreement says so.
+
+Most of the design follows from keeping those rights separate.
+
+## Stack
+
+| Part | Choice | Reason |
+|---|---|---|
+| Web application | Next.js App Router, TypeScript | Interface and server code in one project |
+| Data, login and files | Supabase | Postgres, authentication and storage share one set of access rules |
+| Hosting | Vercel | Direct deployment for Next.js |
+
+## Decisions
+
+### 1. Investor access comes from an agreement
+An investor reaches a transaction only through an investment agreement that funds it. There is no sharing switch, so an investee has nothing to turn off.
+
+**Trade-off:** access checks cross several tables, so they need careful indexing and testing.
+
+### 2. The database enforces access
+Postgres row-level security decides what each user can read. Investors and investees cannot write to any table. A mistake in a page should therefore not expose another party's data.
+
+**Trade-off:** the access rules need their own tests.
+
+### 3. Several investors can fund one transaction
+The sample data has one investor per transaction, but shared funding is common in trade finance. Principal and repayments belong to each investor's funding record, and investors see only their own share.
+
+**Trade-off:** one extra table now, in place of a later migration of financial records.
+
+### 4. Ended agreements keep their history
+When an agreement ends, the investor can still read records up to that date, but nothing newer. Only Prudent can end an agreement, and only after the principal is fully repaid.
+
+**Trade-off:** access rules must compare dates as well as relationships.
+
+### 5. Returns are tracked separately from principal
+Funding can carry a fixed agreed return and due date, and each repayment is marked as principal or return. Investees see their full obligation, while exposure remains principal only.
+
+**Trade-off:** there are no instalment schedules in the MVP.
+
+### 6. One person may draft, verify and publish
+The brief does not ask for two-person approval. The steps remain separate and each records who acted and when.
+
+**Trade-off:** this is a weaker control than independent review. Production should require a second person.
+
+### 7. Published reports are never edited
+An amendment creates a new version with a reason. The earlier version stays readable and is marked as superseded. Drafts and verified but unpublished reports do not affect any client-facing figure.
+
+### 8. Figures are calculated from source records
+Exposure, shortfall, progress and margin are not stored. Repayments are never edited, and mistakes are corrected with a reversal.
+
+## External data
+
+Sources were checked on 24 December 2026.
+
+| Data | Source | Finding |
+|---|---|---|
+| Soybeans | Yahoo Finance futures, `ZS=F` | Working, but an unofficial endpoint |
+| Soybeans, second source | FRED, `PSOYBUSDM` | Working, monthly, latest value for November 2026 |
+| Lithium | Yahoo Finance futures, `LTH=F` | Responds, but the last trade was in mid-November 2026 |
+| Sesame | No free API found | Manual quote with a cited source, or labelled simulated data |
+| USD to NGN | open.er-api.com | Working, updated daily |
+
+Every price will show its source and time. Stale, manual and simulated prices will be labelled.
+
+## Assumptions
+
+- Each client user belongs to one organisation, and Prudent creates all accounts.
+- Investments are in naira. Market prices keep their original currency and are converted at a dated exchange rate.
+- Verified volume is cumulative, so the latest published report sets the current figure.
+- An alert is raised when a shortfall is at or above the threshold.
+- Investees, like investors, see only published reports.
+- Details missing from the sample data are fictional and will be listed here once chosen.
+
+## Known limitations
+
+- Futures prices are international benchmarks, not Nigerian local prices.
+- Sesame has no automated live price.
+- Alerts appear in the application only, not by email.
+
+## Before production
+
+- Require a second person to verify reports
+- License a commercial price feed
+- Add email alerts and repayment schedules
+
+## Use of AI
+
+- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
+
+## Working hours
+
+To be recorded by the candidate.

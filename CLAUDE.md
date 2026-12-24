@@ -1,0 +1,125 @@
+# Prudent Monitoring
+
+MVP for the Ark Capital product engineering assessment. Prudent monitors financed commodity transactions independently: investees own the records, Prudent collects and verifies them, and investors have contractual read access.
+
+Priorities, in order: working end-to-end workflow, data integrity and security, commercial usefulness, UX. Prefer simple and finished over elaborate.
+
+## Stack
+
+- Next.js (App Router, TypeScript strict), deployed on Vercel
+- Supabase: Postgres, Auth, Storage, RLS
+- Docker is not installed on the dev machine, so there is no local Supabase stack. Use a hosted development project.
+
+No application code exists yet. Add the install, dev, test and migration commands here once they work.
+
+## Keep the docs current
+
+After each significant change (schema, access rule, dependency, integration, scope cut), update in the same piece of work:
+
+- `CASESTUDY.md`: the decision, the reason, the trade-off, and any new limitation
+- `CLAUDE.md`: any rule, command or structure that changed
+
+Never invent working hours, test results or AI contributions in `CASESTUDY.md`. The user supplies the hours.
+
+## Rules that must hold
+
+1. **RLS is the security boundary.** Every table in an exposed schema has RLS enabled. UI and route checks are additional.
+2. **Investors and investees never write.** Only `prudent` users and trusted server jobs change data.
+3. **Investor access comes only from an agreement**: investor -> `investment_agreements` -> `transaction_funding` -> `transactions` -> child records. Do not add a sharing flag or any other access path.
+4. **Drafts are invisible to clients and excluded from metrics.** `draft` and `verified` are both unpublished.
+5. **Published versions are immutable.** An amendment is a new version with a reason. Publishing it marks the old one `superseded`.
+6. **Money records are append-only.** Correct a repayment with a reversal row.
+7. **Derived figures are calculated, never stored or hardcoded**: exposure, outstanding principal, shortfall, progress, margin. An alert may store the measured value that triggered it, as evidence.
+8. **Every displayed price shows** value, currency, unit, source and observed time. Label stale, manual and simulated prices. Never pass simulated data off as live.
+9. **The service role key stays on the server**, for scheduled jobs, seeding and account administration only. User requests use the user's session so RLS applies.
+10. **Fictional business and personal data only.**
+
+## Roles
+
+`prudent`, `investor`, `investee`. Each client user belongs to one organisation. Prudent has a single staff role: one person may draft, verify and publish, but these remain separate, logged steps.
+
+## Data model
+
+| Table | Purpose |
+|---|---|
+| `organisations` | Investor or investee |
+| `profiles` | Auth user, role, organisation (null for Prudent) |
+| `investment_agreements` | Investor, investee, status `draft`/`active`/`ended`, effective and end dates, who ended it and why |
+| `commodities` | Name and standard unit |
+| `transactions` | Owning investee, commodity, activity, expected volume, prices, dates, status, alert thresholds |
+| `transaction_funding` | Transaction, agreement, principal, deployment date, optional fixed return amount and due date |
+| `milestones` | Transaction, title, due date, target |
+| `repayments` | Funding, type `principal`/`return`, amount, date, reversal reference |
+| `monitoring_reports` | Transaction, period |
+| `report_versions` | Version number, state `draft`/`verified`/`published`/`superseded`, verified volume, findings, amendment reason, actor and time for each step |
+| `report_milestone_results` | Version, milestone, result |
+| `evidence` | Version, type, private Storage path, checksum |
+| `risk_alerts` | Transaction, rule, severity, measured value, threshold, source version, status |
+| `recommendations` | Transaction, optional alert, action, responsible party, due date, status |
+| `price_feeds` | Commodity, provider, symbol, unit conversion, kind `live`/`manual`/`simulated`, maximum age |
+| `price_observations` | Feed, price, currency, unit, observed and fetched times |
+| `fx_rates` | Pair, rate, source, time |
+| `audit_log` | Actor, action, record, before, after, time |
+
+Integrity rules:
+
+- A composite foreign key ensures that a funding row's agreement and transaction have the same investee.
+- A transaction can have several funding rows. Investors see only their own funding and repayments.
+- Reject principal repayments above the outstanding principal.
+- An agreement can end only when all principal under it is repaid, and only Prudent can end it.
+- Report state changes, repayments and ending an agreement go through database functions, so the change, its alerts and its audit entry commit together.
+- Views that clients can read use `security_invoker = true`.
+
+## Access
+
+| Table | Prudent | Investor (read only) | Investee (read only) |
+|---|---|---|---|
+| `organisations` | Read, create, update | Self and funded investees | Self and its investors |
+| `profiles` | Read; admin server action writes | Self | Self |
+| `investment_agreements` | Read, create, activate, end | Own | On its business |
+| `transactions`, `milestones` | Read, create, update | Funded | Own |
+| `transaction_funding` | Read, create | Own share | Own transactions |
+| `repayments` | Read, insert, reverse | Own share | Own transactions |
+| `monitoring_reports` | Read, create | Funded, once published | Own, once published |
+| `report_versions` | Read, edit drafts; functions change state | Funded, published or superseded | Own, published or superseded |
+| `report_milestone_results`, `evidence` | Read; write while draft | Same as version | Same as version |
+| `risk_alerts` | Read, update status; system creates | Funded | Own |
+| `recommendations` | Read, create, update | Funded | Own |
+| `commodities`, `price_feeds` | Read, create, update | All | All |
+| `price_observations`, `fx_rates` | Read, add manual quotes; server job writes | All | All |
+| `audit_log` | Read; triggers write | None | None |
+
+Anonymous users have no access. Storage policies follow `evidence`.
+
+**After an agreement ends**, the investor keeps read-only access to records published or created up to the end time, and sees nothing newer. Draft agreements grant no access. Pick an investor's current report by the highest version they can see, not by `state = 'published'`, because a version may be superseded after their access ended.
+
+## Calculations
+
+- Outstanding principal = principal funded - principal repayments, net of reversals
+- Exposure = sum of outstanding principal. Returns never affect it.
+- Outstanding obligation = outstanding principal + unpaid agreed return
+- Verified volume is cumulative. The latest published report sets it.
+- Shortfall % = (expected - verified) / expected. Alert when it is at or above the transaction's threshold (default 10%).
+
+Seed data must produce these through the calculations: Investor A exposure NGN 130m, Investor B NGN 50m, Alpha outstanding NGN 80m with a 20% shortfall alert.
+
+## Market data
+
+- Soybeans: Yahoo Finance `ZS=F` (US cents per bushel, unofficial endpoint), with FRED `PSOYBUSDM` (USD per tonne, monthly) as second source
+- Lithium: Yahoo `LTH=F` responds but trades rarely, so expect stale data
+- Sesame: no free API found. Use a manual quote with a cited source, or labelled simulation.
+- FX: `open.er-api.com` for USD/NGN
+
+Fetch on the server, store observations, and serve pages from the database. A failed fetch keeps the last price and marks it stale.
+
+## Tests that matter
+
+- Calculations and alert thresholds, including exactly at the threshold
+- RLS for each role: Investor A cannot see Investor B, investees cannot see each other, clients cannot write
+- Draft -> verify -> publish -> alert, then amendment
+- Repayment, reversal and overpayment rejection
+- Access before and after an agreement ends
+
+## Out of scope
+
+Email and push alerts, PDF export, advanced analytics, wide commodity coverage, instalment schedules, a full browser test suite.
