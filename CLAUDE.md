@@ -8,9 +8,24 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 
 - Next.js (App Router, TypeScript strict), deployed on Vercel
 - Supabase: Postgres, Auth, Storage, RLS
-- Docker is not installed on the dev machine, so there is no local Supabase stack. Use a hosted development project.
+- Docker is not installed on the dev machine, so there is no local Supabase stack. Tests use PGlite; running the app needs a hosted project.
+- This Next.js version differs from older ones (for example `src/proxy.ts` replaces middleware). Read `AGENTS.md` and the guides in `node_modules/next/dist/docs/` before using an API.
+- `cacheComponents` is off on purpose: every page is per-user.
 
-No application code exists yet. Add the install, dev, test and migration commands here once they work.
+## Commands
+
+- `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`
+- `npm test`: all tests. One file: `npx vitest run tests/db/access.test.ts`
+- `npm run seed:users`, then `supabase/seed.sql`: demo data on a hosted project
+
+## Layout
+
+- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage. Once applied to the hosted project, add new migrations instead of editing these.
+- `src/lib/auth.ts`: `requireRole(role)`. Call it in every portal page and server action.
+- `src/lib/supabase/server.ts`: client that acts as the signed-in user
+- `tests/db/harness.ts`: seeded database, with `as(user, sql)` to query as a demo user
+
+A new table needs RLS enabled, a read policy, explicit grants, an audit trigger, and an entry in the access test.
 
 ## Keep the docs current
 
@@ -75,15 +90,15 @@ Integrity rules:
 | Table | Prudent | Investor (read only) | Investee (read only) |
 |---|---|---|---|
 | `organisations` | Read, create, update | Self and funded investees | Self and its investors |
-| `profiles` | Read; admin server action writes | Self | Self |
-| `investment_agreements` | Read, create, activate, end | Own | On its business |
+| `profiles` | Read; created with the service role | Self | Self |
+| `investment_agreements` | Read, create draft; functions activate and end | Own | On its business |
 | `transactions`, `milestones` | Read, create, update | Funded | Own |
 | `transaction_funding` | Read, create | Own share | Own transactions |
-| `repayments` | Read, insert, reverse | Own share | Own transactions |
+| `repayments` | Read; functions record and reverse | Own share | Own transactions |
 | `monitoring_reports` | Read, create | Funded, once published | Own, once published |
 | `report_versions` | Read, edit drafts; functions change state | Funded, published or superseded | Own, published or superseded |
 | `report_milestone_results`, `evidence` | Read; write while draft | Same as version | Same as version |
-| `risk_alerts` | Read, update status; system creates | Funded | Own |
+| `risk_alerts` | Read, raise manual alerts; function sets status; system creates the rest | Funded | Own |
 | `recommendations` | Read, create, update | Funded | Own |
 | `commodities`, `price_feeds` | Read, create, update | All | All |
 | `price_observations`, `fx_rates` | Read, add manual quotes; server job writes | All | All |
@@ -98,8 +113,9 @@ Anonymous users have no access. Storage policies follow `evidence`.
 - Outstanding principal = principal funded - principal repayments, net of reversals
 - Exposure = sum of outstanding principal. Returns never affect it.
 - Outstanding obligation = outstanding principal + unpaid agreed return
-- Verified volume is cumulative. The latest published report sets it.
-- Shortfall % = (expected - verified) / expected. Alert when it is at or above the transaction's threshold (default 10%).
+- Verified volume is cumulative. The published report with the latest observation date sets it.
+- An alert row is never rewritten. If the measurement changes, resolve it and raise a new one.
+- Shortfall % = (expected - verified) / expected, never below zero. Alert when it is at or above the transaction's threshold (default 10%).
 
 Seed data must produce these through the calculations: Investor A exposure NGN 130m, Investor B NGN 50m, Alpha outstanding NGN 80m with a 20% shortfall alert.
 

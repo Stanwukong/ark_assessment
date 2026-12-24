@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** requirements and data model agreed. No application code written yet. The sections below describe the design and will be updated as it is built.
+**Status, 24 December 2026:** the database, access rules, reporting workflow and sign-in code are written. The database rules pass 25 automated tests. The portal screens, market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
 
 ## The problem
 
@@ -58,6 +58,16 @@ An amendment creates a new version with a reason. The earlier version stays read
 ### 8. Figures are calculated from source records
 Exposure, shortfall, progress and margin are not stored. Repayments are never edited, and mistakes are corrected with a reversal.
 
+### 9. Workflow steps run inside the database
+Publishing a report, replacing the old version, updating the alert and writing the audit entry happen in one database transaction, so a failure cannot leave them half done. Even Prudent staff cannot skip a step by editing a table directly.
+
+**Trade-off:** business logic is split between SQL and TypeScript.
+
+### 10. Tests run on a real Postgres engine without a server
+The tests apply the actual migrations and demo data to PGlite, an in-memory Postgres. They sign in as each party and check what it can see and change.
+
+**Trade-off:** Supabase's own login and storage services are replaced by small stand-ins, so those need checking on the hosted project.
+
 ## External data
 
 Sources were checked on 24 December 2026.
@@ -79,13 +89,15 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 - Verified volume is cumulative, so the latest published report sets the current figure.
 - An alert is raised when a shortfall is at or above the threshold.
 - Investees, like investors, see only published reports.
-- Details missing from the sample data are fictional and will be listed here once chosen.
+- Details missing from the sample data are fictional. This includes prices, dates, milestones, agreed returns, and volumes for Horizon (72 of 75 tonnes) and Meridian (38 of 40 tonnes).
 
 ## Known limitations
 
 - Futures prices are international benchmarks, not Nigerian local prices.
 - Sesame has no automated live price.
 - Alerts appear in the application only, not by email.
+- Shortfall compares verified volume with the full expected volume, as in the brief. A report published early in a transaction can therefore raise an alert even if procurement is on schedule.
+- After an agreement ends, later reports, alerts and milestones are hidden from the investor. Changes to the transaction's own details, such as its status, remain visible.
 
 ## Before production
 
@@ -95,7 +107,7 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 
 ## Use of AI
 
-- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
+- **Claude Code:** analysed the brief, proposed the data model and access rules, tested candidate price sources, wrote the migrations, tests and sign-in code, and drafted this document. The candidate chose the stack and decided questions 3 to 6 above.
 
 ## Working hours
 
