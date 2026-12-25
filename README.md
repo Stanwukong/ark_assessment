@@ -4,7 +4,7 @@ Independent transaction monitoring for investors and investees. See [CASESTUDY.m
 
 **Live site:** https://ark.femiajanaku.com
 
-**Status:** all three portals are built and deployed. Market prices, one-click demo sign-in and the demo reset are built and being released: see [PLAN.md](PLAN.md).
+**Status:** all three portals, market prices, one-click demo sign-in and the demo reset are live. Review and submission are next: see [PLAN.md](PLAN.md).
 
 ## Run locally
 

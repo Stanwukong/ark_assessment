@@ -5,7 +5,8 @@ type Feed = { id: string; provider: string; symbol: string; currency: string; un
 
 async function get(url: string) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0" }, cache: "no-store", signal: AbortSignal.timeout(10_000),
+    // An honest name: FRED drops requests that claim to be a browser.
+    headers: { "User-Agent": "price-monitor/1.0" }, cache: "no-store", signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`The source replied ${response.status}`);
   return response;

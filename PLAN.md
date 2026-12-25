@@ -20,17 +20,17 @@
 - [x] Investee portal
 - [x] Investor B cannot reach Investor A's records in the app or through the API (local stand-in)
 
-### 3. Deploy: next, before any new feature
+### 3. Deploy: done
 - [x] Fill in `SUPABASE_SECRET_KEY` and `SEED_PASSWORD`
 - [x] Apply migrations and demo data to the hosted project
 - [x] Run the app locally against the hosted project: sign-in, evidence upload and download, and access between companies
 - [x] Deploy to Vercel, at https://ark.femiajanaku.com
 - [x] On the live site: sign-in, evidence download, access between companies, session refresh
-- [ ] On the live site: evidence upload and the full eight-step workflow
+- [x] On the live site: evidence upload and the full eight-step workflow
 
 **Done when:** the eight-step workflow passes on the live URL.
 
-### 4. Market prices: built, not yet live
+### 4. Market prices: live
 - [x] Soybeans: one live source with FRED as the monthly benchmark
 - [x] USD to NGN from open.er-api.com, with its required attribution link
 - [x] Sesame and lithium: manual or simulated entries, labelled, with source and date
@@ -39,12 +39,12 @@
 - [x] Prices on each related transaction, against procurement and selling price, with estimated margin
 - [x] Adverse price alert using the threshold on the transaction
 - [x] Daily refresh and a small history chart
-- [ ] Daily refresh confirmed on the live site
+- [ ] Every source, and the scheduled daily refresh, confirmed on the live site
 - [x] Tests for unit conversion and failed fetches
 
 **Done when:** every price shows its value, currency, unit, source, date and label, and a failed fetch still shows the last price marked stale.
 
-### 5. Reviewer experience: built, not yet live
+### 5. Reviewer experience: done
 - [x] One-click demo sign-in for each role
 - [x] "Reset demo data" button, in the demo environment only
 - [x] A verified Horizon report ready to publish, which raises a 16% alert live
