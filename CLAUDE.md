@@ -6,7 +6,7 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 
 ## Stack
 
-- Next.js (App Router, TypeScript strict), deployed on Vercel
+- Next.js (App Router, TypeScript strict), deployed on Vercel at https://ark.femiajanaku.com from `main`. Share this address, not the `vercel.app` one, which times out on Airtel Nigeria.
 - Supabase: Postgres, Auth, Storage, RLS
 - Docker is not installed on the dev machine, so there is no local Supabase stack. Tests use PGlite; running the app needs a hosted project.
 - This Next.js version differs from older ones (for example `src/proxy.ts` replaces middleware). Read `AGENTS.md` and the guides in `node_modules/next/dist/docs/` before using an API.

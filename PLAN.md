@@ -24,8 +24,9 @@
 - [x] Fill in `SUPABASE_SECRET_KEY` and `SEED_PASSWORD`
 - [x] Apply migrations and demo data to the hosted project
 - [x] Run the app locally against the hosted project: sign-in, evidence upload and download, and access between companies
-- [ ] Deploy to Vercel
-- [ ] Repeat those checks on the live site, plus session refresh, which has not been tested yet
+- [x] Deploy to Vercel, at https://ark.femiajanaku.com
+- [x] On the live site: sign-in, evidence download, access between companies, session refresh
+- [ ] On the live site: evidence upload and the full eight-step workflow
 
 **Done when:** the eight-step workflow passes on the live URL.
 

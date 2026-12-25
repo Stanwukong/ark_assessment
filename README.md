@@ -2,7 +2,9 @@
 
 Independent transaction monitoring for investors and investees. See [CASESTUDY.md](CASESTUDY.md) for the design decisions.
 
-**Status:** all three portals are built. Market prices and deployment are next: see [PLAN.md](PLAN.md).
+**Live site:** https://ark.femiajanaku.com
+
+**Status:** all three portals are built and deployed. Market prices are next: see [PLAN.md](PLAN.md).
 
 ## Run locally
 

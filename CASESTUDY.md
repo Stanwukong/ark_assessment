@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 29 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. Market data and deployment to Vercel are still to come.
+**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 29 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. It is live at https://ark.femiajanaku.com, where sign-in, evidence download, session renewal and the access checks also passed. Market data is still to come.
 
 ## The problem
 
@@ -85,6 +85,11 @@ Both read the same records, and the database decides which ones each user gets. 
 Prudent creates every account, so the hosted project refuses new registrations. The setting is kept in the repository with the migrations.
 
 **Trade-off:** each new client needs an account created by an administrator.
+
+### 15. The live site uses its own domain
+The default `vercel.app` address timed out on an Airtel connection in Nigeria, although the application itself was running. Prudent's users are likely to be on Nigerian networks, so the site uses a custom domain, which Vercel serves from addresses that connection can reach.
+
+**Trade-off:** it has been tested on Airtel only, not on other Nigerian networks.
 
 ## External data
 

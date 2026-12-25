@@ -4,6 +4,7 @@
   // `supabase config push` changes only the settings listed here. Keep this short, so that
   // local defaults never overwrite the hosted project.
   "auth": {
+    "site_url": "https://ark.femiajanaku.com",
     // Only Prudent creates accounts.
     "enable_signup": false
   }
