@@ -1,6 +1,6 @@
 # Prudent Monitoring
 
-Independent transaction monitoring for investors and investees. See [CASESTUDY.md](CASESTUDY.md) for the design decisions.
+Independent transaction monitoring for investors and investees. Start with [TECHNICAL.md](TECHNICAL.md) for a short overview, or [CASESTUDY.md](CASESTUDY.md) for every design decision.
 
 **Live site:** https://ark.femiajanaku.com
 
@@ -19,7 +19,7 @@ Requires Node 24 and a Supabase project. Docker is not needed.
 
 Demo accounts, all using your `SEED_PASSWORD`: `staff`, `reviewer`, `investor.a`, `investor.b`, `alpha`, `horizon` and `meridian`, each `@prudent.example`. A report must be verified by someone who did not work on it, so use `staff` to prepare one and `reviewer` to verify it.
 
-To enable demo mode on Vercel, set `SEED_PASSWORD`, `SUPABASE_SECRET_KEY` and `CRON_SECRET` there as well. The first turns on one-click sign-in and "Reset demo data". The other two are needed for the price refresh. Do not set `SEED_PASSWORD` in a real deployment.
+To enable demo mode on Vercel, set `SEED_PASSWORD`, `SUPABASE_SECRET_KEY` and `CRON_SECRET` there as well. The first turns on one-click sign-in and "Reset demo data". The other two are needed for the price refresh, and `FRED_API_KEY` adds the monthly soybean price. Do not set `SEED_PASSWORD` in a real deployment.
 
 ## Checks
 

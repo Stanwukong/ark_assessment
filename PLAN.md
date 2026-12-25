@@ -50,12 +50,13 @@
 - [x] A verified Horizon report ready to publish, which raises a 16% alert live
 
 ### 6. Review
-- [ ] Check every requirement in the brief against the live site
-- [ ] Try to cross tenant boundaries through pages, API and file links
-- [ ] Confirm the service key never reaches the browser
+- [ ] Check every requirement in the brief against the live site. Left: creating a transaction and adding a recommendation there. Both pass on a local copy.
+- [ ] Give the reviewers access to the private repository
+- [x] Try to cross tenant boundaries through pages, API and file links
+- [x] Confirm the service key never reaches the browser
 
 ### 7. Submit
-- [ ] Technical document, including actual hours, use of AI, assumptions and limitations
+- [ ] Technical document: drafted in `TECHNICAL.md`, waiting for hours. Including actual hours, use of AI, assumptions and limitations
 - [ ] Case study finished
 - [ ] Video under five minutes: problem, eight-step workflow, Investor B blocked, trade-offs
 - [ ] Submission form

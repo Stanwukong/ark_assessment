@@ -20,15 +20,15 @@ export function parseYahoo(body: unknown, currency: string): Point[] {
   return [...history, { price, at: iso(time) }];
 }
 
-/** Monthly rows of "2026-11-01,445.17". FRED writes "." when a month is missing. */
-export function parseFred(csv: string): Point[] {
-  const points = csv.trim().split(/\r?\n/).slice(1).flatMap((line) => {
-    const [date, value] = line.split(",");
+/** Monthly observations. FRED writes "." when a month is missing. */
+export function parseFred(body: unknown): Point[] {
+  const { observations } = body as { observations?: { date: string; value: string }[] };
+  const points = (observations ?? []).flatMap(({ date, value }) => {
     const price = Number(value);
-    return /^\d{4}-\d{2}-\d{2}$/.test(date) && valid(price) ? [{ price, at: `${date}T00:00:00.000Z` }] : [];
+    return valid(price) ? [{ price, at: `${date}T00:00:00.000Z` }] : [];
   });
   if (points.length === 0) throw new Error("No prices in the reply");
-  return points.slice(-12);
+  return points.sort((a, b) => a.at.localeCompare(b.at));
 }
 
 export function parseFx(body: unknown): Point {

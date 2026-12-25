@@ -5,7 +5,6 @@ type Feed = { id: string; provider: string; symbol: string; currency: string; un
 
 async function get(url: string) {
   const response = await fetch(url, {
-    // An honest name: FRED drops requests that claim to be a browser.
     headers: { "User-Agent": "price-monitor/1.0" }, cache: "no-store", signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`The source replied ${response.status}`);
@@ -19,8 +18,12 @@ async function load({ provider, symbol }: Feed): Promise<Point[]> {
       // USX is US cents.
       return parseYahoo(await (await get(url)).json(), symbol === "ZS=F" ? "USX" : "USD");
     }
-    case "FRED":
-      return parseFred(await (await get(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(symbol)}`)).text());
+    case "FRED": {
+      const key = process.env.FRED_API_KEY;
+      if (!key) throw new Error("FRED_API_KEY is not set");
+      const query = new URLSearchParams({ series_id: symbol, api_key: key, file_type: "json", sort_order: "desc", limit: "12" });
+      return parseFred(await (await get(`https://api.stlouisfed.org/fred/series/observations?${query}`)).json());
+    }
     case "Simulation":
       return simulate(symbol, new Date());
     default:

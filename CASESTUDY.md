@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. It is live at https://ark.femiajanaku.com, where sign-in, evidence download, session renewal and the access checks also passed. Market prices, one-click demo sign-in and a demo reset are also live. The full workflow, from draft report to alert, repayment and a blocked Investor B, passed there on 25 December.
+**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. It is live at https://ark.femiajanaku.com, where sign-in, evidence download, session renewal and the access checks also passed. Market prices, one-click demo sign-in and a demo reset are also live. On 25 December, reporting, the alert update, a repayment and the refusal of Investor B all passed there. All eight steps of the brief passed the same day on a local copy of the same code.
 
 ## The problem
 
@@ -133,6 +133,8 @@ Prices refresh daily, and staff can refresh them on demand.
 
 - Futures prices are international benchmarks, not Nigerian local prices.
 - Sesame and lithium ore have no automated live price.
+- The monthly soybean price did not load from Vercel through FRED's public download. The app now uses FRED's official API, which has not been confirmed on the live site.
+- The monthly soybean series comes from the IMF, and Yahoo's endpoint is unofficial, so both need permission before commercial use.
 - Alerts appear in the application only, not by email.
 - Staff cannot create logins in the portal yet, so a newly added investor or investee has no account.
 - Funding cannot be edited once recorded, and the portal cannot add an investor to an existing transaction.

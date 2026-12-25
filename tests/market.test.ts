@@ -18,10 +18,11 @@ test("Yahoo: rejects another currency, a missing price and an error page", () =>
 });
 
 test("FRED: reads months and skips missing ones", () => {
-  expect(parseFred("observation_date,PSOYBUSDM\n2026-09-01,481.7\n2026-10-01,.\n2026-11-01,445.2\n")).toEqual([
+  const observations = [["2026-11-01", "445.2"], ["2026-10-01", "."], ["2026-09-01", "481.7"]].map(([date, value]) => ({ date, value }));
+  expect(parseFred({ observations })).toEqual([
     { price: 481.7, at: "2026-09-01T00:00:00.000Z" }, { price: 445.2, at: "2026-11-01T00:00:00.000Z" },
   ]);
-  expect(() => parseFred("<html>Down</html>")).toThrow(/No prices/);
+  expect(() => parseFred({ error_message: "Down" })).toThrow(/No prices/);
 });
 
 test("exchange rate: reads NGN and rejects a failure", () => {

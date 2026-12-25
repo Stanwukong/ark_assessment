@@ -48,6 +48,7 @@ A new table needs RLS enabled, a read policy, explicit grants, an audit trigger,
 After each significant change (schema, access rule, dependency, integration, scope cut), update in the same piece of work:
 
 - `CASESTUDY.md`: the decision, the reason, the trade-off, and any new limitation
+- `TECHNICAL.md`: the short document for reviewers. Keep it to what the brief asks for.
 - `CLAUDE.md`: any rule, command or structure that changed
 
 Never invent working hours, test results or AI contributions in `CASESTUDY.md`. The user supplies the hours.
@@ -139,7 +140,7 @@ Seed data must produce these through the calculations: Investor A exposure NGN 1
 
 ## Market data
 
-- Soybeans: Yahoo Finance `ZS=F` (US cents per bushel, unofficial endpoint), with FRED `PSOYBUSDM` (USD per tonne, monthly) as second source
+- Soybeans: Yahoo Finance `ZS=F` (US cents per bushel, unofficial endpoint), with FRED `PSOYBUSDM` (USD per tonne, monthly) as second source through its API, which needs `FRED_API_KEY` and the notice in `market-price.tsx`
 - Lithium: Yahoo `LTH=F` is refined hydroxide and usually stale. It is shown for direction only and never compared with Meridian's ore, which uses a labelled simulation.
 - Sesame: no free API found, so a labelled simulation. A manual quote with a cited source takes over when staff add one.
 - FX: `open.er-api.com` for USD/NGN

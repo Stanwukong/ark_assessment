@@ -13,7 +13,7 @@ export function PlanFields({ value, unit }: { value?: Transaction; unit?: string
       <Field label="Projected selling price (₦ per unit)" name="projected_selling_price" inputMode="decimal" defaultValue={value?.projected_selling_price ?? ""} />
       <Field label="Start date" name="starts_on" type="date" required defaultValue={value?.starts_on} />
       <Field label="End date" name="ends_on" type="date" required defaultValue={value?.ends_on} />
-      <Field label="Price fall alert threshold (%)" name="price_drop_threshold_pct" inputMode="decimal" required defaultValue={value?.price_drop_threshold_pct ?? 10} hint="Used once market prices are connected." />
+      <Field label="Price fall alert threshold (%)" name="price_drop_threshold_pct" inputMode="decimal" required defaultValue={value?.price_drop_threshold_pct ?? 10} hint="An alert is raised when the market price falls this far below the projected selling price." />
     </>
   );
 }
