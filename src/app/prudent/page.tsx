@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { Badge, Card, linkClass, PageTitle, primaryButton, Stats } from "@/components/ui";
+import { ActionForm } from "@/components/action-form";
+import { Badge, Card, Disclosure, linkClass, PageTitle, primaryButton, Stats } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
+import { demoPassword } from "@/lib/demo";
 import { day, naira } from "@/lib/format";
 import { read } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
 import type { VersionState } from "@/lib/types";
 import { listAlerts, listTransactions } from "@/lib/records";
 import { TransactionTable } from "@/components/transaction-table";
+import { resetDemo } from "./actions";
 
 export default async function OverviewPage() {
   await requireRole("prudent");
@@ -61,6 +64,15 @@ export default async function OverviewPage() {
         </Card>
       </div>
       <Card title="Transactions"><TransactionTable base="/prudent" rows={transactions} /></Card>
+      {demoPassword() && (
+        <Card title="Demo environment">
+          <p className="text-sm text-slate-600">You can change anything here. Resetting restores the original records for everyone using the demo.</p>
+          <Disclosure summary="Reset demo data">
+            <p className="mb-3 text-sm">This removes every report, repayment, alert, file and activity entry added since the last reset.</p>
+            <ActionForm action={resetDemo} submit="Reset now" compact />
+          </Disclosure>
+        </Card>
+      )}
     </>
   );
 }

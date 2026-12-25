@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 29 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. It is live at https://ark.femiajanaku.com, where sign-in, evidence download, session renewal and the access checks also passed. Market data is still to come.
+**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. It is live at https://ark.femiajanaku.com, where sign-in, evidence download, session renewal and the access checks also passed. Market prices, one-click demo sign-in and a demo reset are built and tested locally, and are not on the live site yet.
 
 ## The problem
 
@@ -91,6 +91,21 @@ The default `vercel.app` address timed out on an Airtel connection in Nigeria, a
 
 **Trade-off:** it has been tested on Airtel only, not on other Nigerian networks.
 
+### 16. A price shows where it came from, and unlike products are not compared
+Each price shows its source, unit, time and exchange rate, and carries a label if it is manual, simulated or stale. If a source fails, the last price stays and becomes stale with age. The free lithium source quotes refined hydroxide, while Meridian sells ore worth about a tenth as much. It is shown for market direction only and never set against Meridian's plan.
+
+**Trade-off:** sesame and lithium ore have no free source, so they use labelled simulated prices until staff enter a cited one. Simulated and stale prices never raise an alert.
+
+### 17. Price alerts do not change every day
+An alert is raised when the market price falls below the projected selling price by the transaction's threshold. It then stays until its severity or threshold changes, or the price recovers. Replacing it on every daily movement would bury the investor in near-identical alerts.
+
+**Trade-off:** the figure in the alert is the one that raised it. The current figure is on the transaction page.
+
+### 18. The demo can be tried in one click and reset
+Reviewers can sign in as any party without a password, and staff can restore the original records. The reset clears the audit log, which nothing else can do, so it works only in a database marked as a demo and only through the server's own key.
+
+**Trade-off:** anyone with the link can change the demo data, and a reset affects everyone using it.
+
 ## External data
 
 Sources were checked on 24 December 2026.
@@ -103,7 +118,7 @@ Sources were checked on 24 December 2026.
 | Sesame | No free API found | Manual quote with a cited source, or labelled simulated data |
 | USD to NGN | open.er-api.com | Working, updated daily |
 
-Every price will show its source and time. Stale, manual and simulated prices will be labelled.
+Prices refresh daily, and staff can refresh them on demand.
 
 ## Assumptions
 
@@ -112,12 +127,12 @@ Every price will show its source and time. Stale, manual and simulated prices wi
 - Verified volume is cumulative, so the latest published report sets the current figure.
 - An alert is raised when a shortfall is at or above the threshold.
 - Investees, like investors, see only published reports.
-- Details missing from the sample data are fictional. This includes prices, dates, milestones, agreed returns, and volumes for Horizon (72 of 75 tonnes) and Meridian (38 of 40 tonnes). Horizon also has an unpublished recheck of 63 tonnes, so an alert can be triggered live.
+- Details missing from the sample data are fictional. This includes plan prices, dates, milestones, agreed returns, and volumes for Horizon (72 of 75 tonnes) and Meridian (38 of 40 tonnes). Horizon also has an unpublished recheck of 63 tonnes, so an alert can be triggered live.
 
 ## Known limitations
 
 - Futures prices are international benchmarks, not Nigerian local prices.
-- Sesame has no automated live price.
+- Sesame and lithium ore have no automated live price.
 - Alerts appear in the application only, not by email.
 - Staff cannot create logins in the portal yet, so a newly added investor or investee has no account.
 - Funding cannot be edited once recorded, and the portal cannot add an investor to an existing transaction.

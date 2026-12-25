@@ -1,4 +1,5 @@
-// Creates the demo logins. Run before supabase/seed.sql, which adds their profiles.
+// Creates the demo logins and uploads the sample evidence. Run before supabase/seed.sql, which adds their profiles.
+import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 const { NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, SEED_PASSWORD: password } = process.env;
@@ -17,4 +18,12 @@ for (const name of ["staff", "reviewer", "investor.a", "investor.b", "alpha", "h
   const { error } = await supabase.auth.admin.createUser({ email, password, email_confirm: true });
   if (error && error.code !== "email_exists") throw error;
   console.log(error ? `${email} already exists` : `${email} created`);
+}
+
+// The demo data refers to these files by path and checksum.
+for (const name of ["alpha-warehouse-count.pdf", "meridian-weighbridge-summary.pdf"]) {
+  const file = readFileSync(new URL(`../supabase/demo/${name}`, import.meta.url));
+  const { error } = await supabase.storage.from("evidence").upload(`demo/${name}`, file, { contentType: "application/pdf", upsert: true });
+  if (error) throw error;
+  console.log(`demo/${name} uploaded`);
 }

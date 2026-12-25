@@ -20,7 +20,7 @@ export type Agreement = {
   ended_at: string | null; end_reason: string | null;
 };
 export type Transaction = {
-  id: string; reference: string; investee_id: string; title: string; activity: string;
+  id: string; reference: string; investee_id: string; commodity_id: string; title: string; activity: string;
   expected_volume: number; procurement_price: number | null; projected_selling_price: number | null;
   starts_on: string; ends_on: string; status: (typeof transactionStatuses)[number];
   shortfall_threshold_pct: number; price_drop_threshold_pct: number;
@@ -66,4 +66,16 @@ export type ReportVersion = {
 export type Evidence = {
   id: string; kind: (typeof evidenceKinds)[number]; file_name: string; size_bytes: number;
   sha256: string; uploaded_at: string;
+};
+/** Price fields are null until the first observation arrives. */
+export type LatestPrice = {
+  feed_id: string; commodity_id: string; kind: "live" | "manual" | "simulated"; provider: string;
+  label: string; note: string | null; source_url: string | null; is_comparable: boolean;
+  raw_unit: string; last_attempt_at: string | null; last_error: string | null;
+  raw_price: number | null; price: number | null; currency: string | null; unit: string | null;
+  observed_at: string | null; is_stale: boolean | null; fx_rate: number | null;
+  fx_observed_at: string | null; fx_is_stale: boolean; price_ngn: number | null;
+};
+export type TransactionPrice = LatestPrice & {
+  transaction_id: string; margin_pct: number | null; planned_margin_pct: number | null; drop_pct: number | null;
 };

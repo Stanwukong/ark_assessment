@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
+import { MarketPriceCard } from "@/components/market-price";
 import { FundingTable, MilestoneTable, PlanSummary, TransactionStats } from "@/components/transaction-parts";
 import {
   Badge, Card, Disclosure, Field, FormGrid, linkClass, Num, options, PageTitle, Select, Table, TextArea,
@@ -147,6 +148,8 @@ export default async function TransactionPage({ params }: PageProps<"/prudent/tr
           </ActionForm>
         </Disclosure>
       </Card>
+
+      <MarketPriceCard transaction={transaction} />
 
       <Card title="Monitoring reports">
         <Table columns={["Report", "Observed", "#Volume", "State", "Published"]} empty="No reports yet.">

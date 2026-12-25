@@ -6,6 +6,10 @@ import {
   ActionError, date, id, optionalDate, optionalId, optionalNumber, optionalText, positive,
   staffAction, text, threshold, write, type ActionState,
 } from "@/lib/action";
+import { demoPassword } from "@/lib/demo";
+import { today } from "@/lib/format";
+import { refreshPrices } from "@/lib/prices";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   evidenceKinds, milestoneStatuses, parties, recommendationStatuses, severities, transactionStatuses,
 } from "@/lib/types";
@@ -67,6 +71,56 @@ export async function addCommodity(form: FormData): Promise<ActionState> {
   return staffAction(z.object({ name: text("a commodity name"), unit: text("a unit") }), form, async (input, db) => {
     await write(db.from("commodities").insert(input));
     return `${input.name} added.`;
+  });
+}
+
+// Prices ---------------------------------------------------------------------
+
+export async function refreshMarketPrices(form: FormData): Promise<ActionState> {
+  return staffAction(z.object({}), form, async () => {
+    const { sources, failed } = await refreshPrices();
+    if (failed.length) throw new ActionError(`Not updated: ${failed.join(", ")}. The last prices are still shown.`);
+    return `${sources} sources updated.`;
+  });
+}
+
+export async function addManualPrice(form: FormData): Promise<ActionState> {
+  const schema = z.object({
+    commodity_id: id("a commodity"), source: text("the source name"), price: positive("the price"),
+    currency: z.enum(["NGN", "USD"], "Choose a currency."), observed_on: date("the date observed"),
+    source_url: z.url({ protocol: /^https?$/, error: "Enter the full link to the source, starting with https://." }),
+  }).refine((input) => input.observed_on <= today(), "The date observed cannot be in the future.");
+  return staffAction(schema, form, async (input, db) => {
+    const [commodity] = await write<{ unit: string }[]>(
+      db.from("commodities").select("unit").eq("id", input.commodity_id), "Choose a commodity.");
+    // One feed per source, so each keeps its own history.
+    const [feed] = await write<{ id: string }[]>(db.from("price_feeds").upsert({
+      commodity_id: input.commodity_id, kind: "manual", provider: "Entered by Prudent", symbol: input.source,
+      label: input.source, currency: input.currency, max_age_hours: 336, priority: 2,
+      raw_unit: `${input.currency === "NGN" ? "naira" : "US dollars"} per ${commodity.unit}`,
+    }, { onConflict: "commodity_id,provider,symbol" }).select("id"));
+    const { data } = await db.auth.getClaims();
+    const now = new Date().toISOString();
+    const noon = new Date(`${input.observed_on}T12:00:00+01:00`).toISOString();
+    await write(db.from("price_observations").insert({
+      feed_id: feed.id, raw_price: input.price, price: input.price, currency: input.currency, unit: commodity.unit,
+      source_url: input.source_url, observed_at: noon < now ? noon : now, entered_by: data?.claims.sub,
+    }));
+    return "Price added.";
+  });
+}
+
+// Demo -----------------------------------------------------------------------
+
+export async function resetDemo(form: FormData): Promise<ActionState> {
+  return staffAction(z.object({}), form, async () => {
+    if (!demoPassword()) throw new ActionError("This is not a demo environment.");
+    const admin = createAdminClient();
+    const uploads = await write<{ storage_path: string }[]>(
+      admin.from("evidence").select("storage_path").not("storage_path", "like", "demo/%"));
+    await write(admin.rpc("reset_demo_data"));
+    if (uploads.length) await admin.storage.from("evidence").remove(uploads.map((file) => file.storage_path));
+    return "Demo data restored.";
   });
 }
 

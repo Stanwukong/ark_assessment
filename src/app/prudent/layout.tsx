@@ -8,7 +8,7 @@ const links: [string, string][] = [
   ["/prudent/alerts", "Alerts"],
   ["/prudent/organisations", "Organisations"],
   ["/prudent/agreements", "Agreements"],
-  ["/prudent/commodities", "Commodities"],
+  ["/prudent/commodities", "Prices"],
   ["/prudent/activity", "Activity"],
 ];
 

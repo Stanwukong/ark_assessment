@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { MarketPriceCard } from "@/components/market-price";
 import { FundingTable, MilestoneTable, PlanSummary, TransactionStats } from "@/components/transaction-parts";
 import { Badge, Card, Disclosure, linkClass, Num, PageTitle, Table } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
@@ -73,6 +74,8 @@ export async function ClientTransaction({ role, id }: { role: OrgKind; id: strin
       <Card title="Recommendations from Prudent">
         <RecommendationList role={role} items={recommendations} empty="No recommendations yet." />
       </Card>
+
+      <MarketPriceCard transaction={transaction} />
 
       <Card title="Milestones">
         <MilestoneTable milestones={milestones} unit={transaction.commodity.unit} />

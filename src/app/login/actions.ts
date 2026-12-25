@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { demoAccounts, demoPassword } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 
 const credentials = z.object({ email: z.email(), password: z.string().min(1) });
@@ -29,6 +30,20 @@ export async function signIn(_: LoginState, form: FormData): Promise<LoginState>
     return { error: "Your account has no portal access yet. Contact Prudent.", email };
   }
   redirect(`/${profile.role}`);
+}
+
+/** One-click sign-in to a fictional account. Works only where demo mode is on. */
+export async function signInDemo(form: FormData) {
+  const password = demoPassword();
+  const account = demoAccounts.find(({ user }) => user === form.get("user"));
+  if (!password || !account) redirect("/login");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: `${account.user}@prudent.example`, password });
+  if (error) {
+    console.error("Demo sign-in", error);
+    redirect("/login?demo=failed");
+  }
+  redirect("/"); // sends each role to its own portal
 }
 
 export async function signOut() {

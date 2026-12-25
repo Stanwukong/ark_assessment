@@ -30,22 +30,23 @@
 
 **Done when:** the eight-step workflow passes on the live URL.
 
-### 4. Market prices
-- [ ] Soybeans: one live source with FRED as the monthly benchmark
-- [ ] USD to NGN from open.er-api.com, with its required attribution link
-- [ ] Sesame and lithium: manual or simulated entries, labelled, with source and date
-- [ ] State which lithium product Meridian sells, because prices differ widely between products
-- [ ] Fresh, stale and unavailable states, with a maximum age for each source
-- [ ] Prices on each related transaction, against procurement and selling price, with estimated margin
-- [ ] Adverse price alert using the threshold on the transaction
-- [ ] Daily refresh and a small history chart
-- [ ] Tests for unit conversion and failed fetches
+### 4. Market prices: built, not yet live
+- [x] Soybeans: one live source with FRED as the monthly benchmark
+- [x] USD to NGN from open.er-api.com, with its required attribution link
+- [x] Sesame and lithium: manual or simulated entries, labelled, with source and date
+- [x] State which lithium product Meridian sells: lithium-bearing ore, kept apart from the refined hydroxide price
+- [x] Fresh, stale and unavailable states, with a maximum age for each source
+- [x] Prices on each related transaction, against procurement and selling price, with estimated margin
+- [x] Adverse price alert using the threshold on the transaction
+- [x] Daily refresh and a small history chart
+- [ ] Daily refresh confirmed on the live site
+- [x] Tests for unit conversion and failed fetches
 
 **Done when:** every price shows its value, currency, unit, source, date and label, and a failed fetch still shows the last price marked stale.
 
-### 5. Reviewer experience
-- [ ] One-click demo sign-in for each role
-- [ ] "Reset demo data" button, in the demo environment only
+### 5. Reviewer experience: built, not yet live
+- [x] One-click demo sign-in for each role
+- [x] "Reset demo data" button, in the demo environment only
 - [x] A verified Horizon report ready to publish, which raises a 16% alert live
 
 ### 6. Review

@@ -4,7 +4,7 @@ Independent transaction monitoring for investors and investees. See [CASESTUDY.m
 
 **Live site:** https://ark.femiajanaku.com
 
-**Status:** all three portals are built and deployed. Market prices are next: see [PLAN.md](PLAN.md).
+**Status:** all three portals are built and deployed. Market prices, one-click demo sign-in and the demo reset are built and being released: see [PLAN.md](PLAN.md).
 
 ## Run locally
 
@@ -18,6 +18,8 @@ Requires Node 24 and a Supabase project. Docker is not needed.
 6. `npm run dev`
 
 Demo accounts, all using your `SEED_PASSWORD`: `staff`, `reviewer`, `investor.a`, `investor.b`, `alpha`, `horizon` and `meridian`, each `@prudent.example`. A report must be verified by someone who did not work on it, so use `staff` to prepare one and `reviewer` to verify it.
+
+To enable demo mode on Vercel, set `SEED_PASSWORD`, `SUPABASE_SECRET_KEY` and `CRON_SECRET` there as well. The first turns on one-click sign-in and "Reset demo data". The other two are needed for the price refresh. Do not set `SEED_PASSWORD` in a real deployment.
 
 ## Checks
 

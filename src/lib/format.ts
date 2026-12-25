@@ -6,6 +6,9 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 const timeFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: zone });
 
 export const naira = (value: number) => nairaFormat.format(value);
+/** For quoted prices in their own currency. */
+export const money = (value: number, currency: string) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: currency === "NGN" ? "narrowSymbol" : "code", maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(value);
 export const number = (value: number) => numberFormat.format(value);
 export const percent = (value: number) => `${numberFormat.format(value)}%`;
 /** For date-only values such as "2026-12-24". */

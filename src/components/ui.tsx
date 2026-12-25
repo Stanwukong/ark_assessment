@@ -37,7 +37,7 @@ export function Card({ title, action, children }: { title?: string; action?: Rea
 
 export function Stats({ items }: { items: { label: string; value: ReactNode; detail?: ReactNode }[] }) {
   return (
-    <dl className="mb-6 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-4">
+    <dl className={`mb-6 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 ${items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
       {items.map((item) => (
         <div key={item.label} className="bg-white p-4">
           <dt className="text-sm text-slate-600">{item.label}</dt>
@@ -57,12 +57,15 @@ const tones: Record<string, string> = {
   published: "bg-emerald-100 text-emerald-900", active: "bg-emerald-100 text-emerald-900",
   achieved: "bg-emerald-100 text-emerald-900", done: "bg-emerald-100 text-emerald-900",
   resolved: "bg-emerald-100 text-emerald-900",
+  live: "bg-emerald-100 text-emerald-900", manual: "bg-sky-100 text-sky-900",
+  simulated: "bg-amber-100 text-amber-900", stale: "bg-red-100 text-red-900",
 };
 
-export function Badge({ value }: { value: string }) {
+/** `value` sets the colour. `text` replaces the wording. */
+export function Badge({ value, text }: { value: string; text?: string }) {
   return (
     <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${tones[value] ?? "bg-slate-100 text-slate-800"}`}>
-      {label(value)}
+      {text ?? label(value)}
     </span>
   );
 }
