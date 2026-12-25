@@ -118,7 +118,7 @@ Sources were checked on 24 December 2026.
 | Sesame | No free API found | Manual quote with a cited source, or labelled simulated data |
 | USD to NGN | open.er-api.com | Working, updated daily |
 
-Prices refresh daily, and staff can refresh them on demand.
+Prices refresh daily, and staff can refresh them on demand. FRED's public download did not load from Vercel, so the app uses FRED's official API instead.
 
 ## Assumptions
 
@@ -133,7 +133,6 @@ Prices refresh daily, and staff can refresh them on demand.
 
 - Futures prices are international benchmarks, not Nigerian local prices.
 - Sesame and lithium ore have no automated live price.
-- The monthly soybean price did not load from Vercel through FRED's public download. The app now uses FRED's official API, which has not been confirmed on the live site.
 - The monthly soybean series comes from the IMF, and Yahoo's endpoint is unofficial, so both need permission before commercial use.
 - Alerts appear in the application only, not by email.
 - Staff cannot create logins in the portal yet, so a newly added investor or investee has no account.
@@ -152,4 +151,4 @@ Prices refresh daily, and staff can refresh them on demand.
 
 ## Working hours
 
-To be recorded by the candidate.
+9 hours in total, as recorded by the candidate.

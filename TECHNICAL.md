@@ -45,6 +45,16 @@ A daily job stores prices, and staff can also refresh them on demand. Each price
 
 [CASESTUDY.md](CASESTUDY.md) records every decision and assumption.
 
+## Extending the application
+
+- **New table or function:** the tests list every table and function in the database. They fail if a table lacks row-level security or if an anonymous user can call a function, so a developer cannot forget either.
+- **New price source:** write a small function that reads the source's reply, connect it to the refresh job, and add one database row for the unit conversion and maximum age. Storage, labels, stale handling and alerts then work without changes.
+- **New alert rule:** follow the shortfall and price rules. Each is one database function that compares a calculated figure with a threshold. Overdue repayments and missed milestones are named in the schema as the next two rules, but are not built yet.
+- **New staff action:** a shared wrapper handles the role check, validation, error messages and page refresh, so an action contains only its own logic.
+- **Working as a team:** `CLAUDE.md` holds the rules that must not be broken, `PLAN.md` the order of work, and `CASESTUDY.md` the reason for each decision. They guide new developers as well as AI tools.
+
+With a team, the first addition would be a pipeline that runs these tests on every pull request before it can merge.
+
 ## Testing
 
 - **40 automated tests** cover access for each role, the report workflow, repayments, price conversion and alert thresholds.
@@ -61,17 +71,17 @@ Testing caught real mistakes, including a price alert raised and cleared within 
 
 ## Working hours
 
-**[Candidate to complete]**
+9 hours in total.
 
 ## Known limitations
 
+- Alerts cover procurement shortfall and price falls. Overdue repayments and milestones are marked on screen but raise no alert.
 - Alerts appear in the application only, not by email.
 - Staff cannot create logins in the portal, so a new client has no account until an administrator adds one.
 - The portal cannot add an investor to an existing transaction or edit funding once recorded.
 - A report published early can raise a shortfall alert even when procurement is on schedule, because volume is compared with the full expected amount.
 - Futures prices are international benchmarks, not Nigerian local prices.
 - Estimated margin leaves out transport, storage and other costs.
-- The monthly FRED price has not yet loaded on the live site.
 - The demo is open to anyone with the link, and a reset affects everyone using it.
 
 ## Before production

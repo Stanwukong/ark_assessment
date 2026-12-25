@@ -39,7 +39,8 @@
 - [x] Prices on each related transaction, against procurement and selling price, with estimated margin
 - [x] Adverse price alert using the threshold on the transaction
 - [x] Daily refresh and a small history chart
-- [ ] Every source, and the scheduled daily refresh, confirmed on the live site
+- [x] Every source confirmed on the live site
+- [ ] Scheduled daily refresh confirmed on the live site
 - [x] Tests for unit conversion and failed fetches
 
 **Done when:** every price shows its value, currency, unit, source, date and label, and a failed fetch still shows the last price marked stale.
@@ -56,7 +57,7 @@
 - [x] Confirm the service key never reaches the browser
 
 ### 7. Submit
-- [ ] Technical document: drafted in `TECHNICAL.md`, waiting for hours. Including actual hours, use of AI, assumptions and limitations
+- [x] Technical document in `TECHNICAL.md`, including actual hours, use of AI, assumptions and limitations
 - [ ] Case study finished
 - [ ] Video under five minutes: problem, eight-step workflow, Investor B blocked, trade-offs
 - [ ] Submission form
