@@ -1,0 +1,10 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "ark_assessment",
+  // `supabase config push` changes only the settings listed here. Keep this short, so that
+  // local defaults never overwrite the hosted project.
+  "auth": {
+    // Only Prudent creates accounts.
+    "enable_signup": false
+  }
+}

@@ -6,6 +6,10 @@ if (!url || !key || !password) {
   throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY and SEED_PASSWORD in .env.local");
 }
 
+if (key.startsWith("sb_publishable_")) {
+  throw new Error("SUPABASE_SECRET_KEY holds the publishable key. Use the secret key, which starts with sb_secret_.");
+}
+
 const supabase = createClient(url, key, { auth: { persistSession: false } });
 
 for (const name of ["staff", "reviewer", "investor.a", "investor.b", "alpha", "horizon", "meridian"]) {

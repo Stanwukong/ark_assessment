@@ -10,9 +10,9 @@ Requires Node 24 and a Supabase project. Docker is not needed.
 
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill it in.
-3. Apply the migrations: `npx supabase link`, then `npx supabase db push`.
+3. Run `npx supabase login` and `npx supabase link`. Preview the migrations with `npx supabase db push --remote --dry-run`, then run it again without `--dry-run`. Turn off public sign-ups with `npx supabase config push`.
 4. Create the demo logins: `npm run seed:users`
-5. Add the demo data: run `supabase/seed.sql` once in the Supabase SQL editor.
+5. Add the demo data, once only: `npx supabase db query --remote -f supabase/seed.sql`
 6. `npm run dev`
 
 Demo accounts, all using your `SEED_PASSWORD`: `staff`, `reviewer`, `investor.a`, `investor.b`, `alpha`, `horizon` and `meridian`, each `@prudent.example`. A report must be verified by someone who did not work on it, so use `staff` to prepare one and `reviewer` to verify it.

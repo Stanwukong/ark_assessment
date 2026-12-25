@@ -16,11 +16,12 @@ Priorities, in order: working end-to-end workflow, data integrity and security, 
 
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`
 - `npm test`: all tests. One file: `npx vitest run tests/db/access.test.ts`
-- `npm run seed:users`, then `supabase/seed.sql`: demo data on a hosted project
+- `npm run seed:users`, then `supabase/seed.sql`: demo data on a hosted project. Both have been run on `ark_db`. Do not run the seed there again.
+- Hosted changes: `npx supabase migration new <name>`, then `npx supabase db push --remote --dry-run`. Say what will change and get the user's OK before pushing. Settings go in `supabase/config.jsonc` and are applied with `npx supabase config push`.
 
 ## Layout
 
-- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage, 6 re-check of alerts when the plan changes, 7 two-person verification. Once applied to the hosted project, add new migrations instead of editing these.
+- `supabase/migrations/`: 1 schema, 2 views, 3 workflow functions and guards, 4 RLS and grants, 5 evidence storage, 6 re-check of alerts when the plan changes, 7 two-person verification. All seven are applied to the hosted project, so never edit them. Add a new migration instead.
 - `src/lib/auth.ts`: `requireRole(role)`. Call it in every portal page and server action.
 - `src/lib/supabase/server.ts`: client that acts as the signed-in user. `client.ts` is only for evidence uploads.
 - `src/lib/action.ts`: `staffAction(schema, form, run)` wraps every Prudent write with the role check, validation, error text and refresh

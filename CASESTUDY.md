@@ -1,6 +1,6 @@
 # Prudent Monitoring: case study
 
-**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 29 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. Market data and deployment are still to come, and nothing has run against a hosted Supabase project yet.
+**Status, 24 December 2026:** the database, access rules, sign-in and all three portals are written. The database rules pass 29 automated tests. The brief's eight-step workflow has been completed in a browser as Prudent staff, using a local stand-in for Supabase. In the same setup, Investor B was refused Investor A's records both in the app and through the API. The app has since run against the hosted Supabase project, where sign-in, evidence files and report publishing worked, and the same access checks passed with real logins. Market data and deployment to Vercel are still to come.
 
 ## The problem
 
@@ -66,7 +66,7 @@ Publishing a report, replacing the old version, updating the alert and writing t
 ### 10. Tests run on a real Postgres engine without a server
 The tests apply the actual migrations and demo data to PGlite, an in-memory Postgres. They sign in as each party and check what it can see and change.
 
-**Trade-off:** Supabase's own login and storage services are replaced by small stand-ins, so those need checking on the hosted project.
+**Trade-off:** Supabase's own login and storage services are replaced by small stand-ins, so those were checked separately on the hosted project. An investor could download evidence for a transaction they fund, and another investor was refused, both in the app and directly from storage.
 
 ### 11. Evidence goes straight from the browser to storage
 Files can be up to 10 MB, more than a server action accepts by default, so they skip the web server. Access rules on the storage bucket check each upload, and files open through links that expire after 60 seconds.
@@ -80,6 +80,11 @@ Browser testing showed that a brief connection failure sent signed-in users to t
 Both read the same records, and the database decides which ones each user gets. The screens contain no filtering by company, so there is no filter to forget.
 
 **Trade-off:** a mistake in the database rules would affect both portals, which is why those rules carry most of the tests.
+
+### 14. Public sign-up is turned off
+Prudent creates every account, so the hosted project refuses new registrations. The setting is kept in the repository with the migrations.
+
+**Trade-off:** each new client needs an account created by an administrator.
 
 ## External data
 

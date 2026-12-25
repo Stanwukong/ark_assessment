@@ -21,10 +21,11 @@
 - [x] Investor B cannot reach Investor A's records in the app or through the API (local stand-in)
 
 ### 3. Deploy: next, before any new feature
-- [ ] Fill in `SUPABASE_SECRET_KEY` and `SEED_PASSWORD`
-- [ ] Apply migrations and demo data to the hosted project
+- [x] Fill in `SUPABASE_SECRET_KEY` and `SEED_PASSWORD`
+- [x] Apply migrations and demo data to the hosted project
+- [x] Run the app locally against the hosted project: sign-in, evidence upload and download, and access between companies
 - [ ] Deploy to Vercel
-- [ ] Check on the live site what the local stand-in only imitates: sign-in, evidence upload and download, session refresh
+- [ ] Repeat those checks on the live site, plus session refresh, which has not been tested yet
 
 **Done when:** the eight-step workflow passes on the live URL.
 
